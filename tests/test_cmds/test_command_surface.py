@@ -41,36 +41,14 @@ SURFACE: dict[str, dict[str, Any]] = {
     "cmds.apiCog": {
         "cog": "ApiCog",
         "commands": {
-            "joke",
-            "news",
-            "cat_fact",
-            "nasa",
-            "number_history",
             "unsplash_image",
             "get_gifs",
-            "tiangou",
             "minecraft_server_status",
-            "yiyan",
-            "toxic_jacket_soup",
-            "lovelive",
-            "yt_downloader",
-            "codlin_meme",
         },
         "aliases": {
-            "joke": {"jokes"},
-            "news": {"新聞"},
-            "cat_fact": {"貓貓冷知識", "cat", "catfact"},
-            "nasa": {"nasa每日圖片"},
-            "number_history": {"num_history", "n_history"},
             "unsplash_image": {"photo", "image", "看圖"},
             "get_gifs": {"gif"},
-            "tiangou": {"舔狗"},
             "minecraft_server_status": {"mc_status"},
-            "yiyan": {"一言"},
-            "toxic_jacket_soup": {"毒雞湯"},
-            "lovelive": {"love"},
-            "yt_downloader": {"yt_download", "ytdownload", "影片下載"},
-            "codlin_meme": {"meme", "codlin"},
         },
         "listeners": set(),
     },
@@ -84,11 +62,6 @@ SURFACE: dict[str, dict[str, Any]] = {
         "cog": "Status",
         "commands": {"change_status_str"},
         "listeners": set(),
-    },
-    "cmds.cambridge_channel": {
-        "cog": "CambridgeChannel",
-        "commands": {"cambridge_channel", "daily_test", "test_daily_test"},
-        "listeners": {"on_message"},
     },
     "cmds.channel_history": {
         "cog": "ChannelHistory",
@@ -118,7 +91,7 @@ SURFACE: dict[str, dict[str, Any]] = {
     },
     "cmds.keep": {
         "cog": "Keep",
-        "commands": {"check_keepdata"},
+        "commands": set(),
         "app_commands": {"keep", "keep_frequency", "del_keep", "show_keep"},
         "listeners": {"on_ready"},
     },
@@ -168,23 +141,8 @@ SURFACE: dict[str, dict[str, Any]] = {
     },
     "cmds.skyblock_main": {
         "cog": "skyblock_main",
-        "commands": {
-            "uuid",
-            "test_apikey",
-            "status",
-            "guild_name",
-            "mayor",
-            "events",
-            "hypixel_game_count",
-            "auction",
-        },
+        "commands": {"uuid", "mayor"},
         "listeners": {"on_ready"},
-    },
-    "cmds.skyblock_mayor": {
-        "cog": "skyblock_mayor",
-        "commands": {"開始mayor更新", "停止mayor更新"},
-        "aliases": {"開始mayor更新": {"start_mayor"}, "停止mayor更新": {"stop_mayor"}},
-        "listeners": set(),
     },
     "cmds.sub_yt": {
         "cog": "SubYT",
@@ -197,26 +155,6 @@ SURFACE: dict[str, dict[str, Any]] = {
         "aliases": {"report": {"error"}},
         "listeners": {"on_ready"},
     },
-    "cmds.testtemp": {
-        "cog": "TestTemp",
-        "commands": {
-            "testtemp",
-            "取得所有指令名稱",
-            "embedtest",
-            "get_cog_name",
-            "get_command_name",
-            "errortest",
-            "systemchannel",
-            "fromidtoname",
-            "getguildid",
-            "buttontest",
-            "cmd",
-            "membernametest",
-            "getchannels",
-            "mytest",
-        },
-        "listeners": {"on_ready"},
-    },
     "cmds.tic_tac_toe": {
         "cog": "TicTacToe",
         "commands": {"tictactoe"},
@@ -224,7 +162,7 @@ SURFACE: dict[str, dict[str, Any]] = {
     },
     "cmds.total_stats": {
         "cog": "BotStats",
-        "commands": {"machine_stats", "num_guilds"},
+        "commands": {"machine_stats"},
         "app_commands": {"bot_stats"},
         "listeners": {
             "on_app_command_completion",
@@ -254,7 +192,7 @@ SURFACE: dict[str, dict[str, Any]] = {
 
 def _param(module_name: str) -> Any:
     marks = []
-    if module_name in {"cmds.skyblock_main", "cmds.skyblock_mayor"}:
+    if module_name in {"cmds.skyblock_main"}:
         from pathlib import Path
 
         if not (Path(__file__).resolve().parents[2] / "setting.json").exists():

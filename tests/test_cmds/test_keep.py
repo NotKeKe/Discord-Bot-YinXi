@@ -187,28 +187,3 @@ async def test_show_keep_lists_at_most_ten(
     assert embed.description.count("### ") == 10
     assert "event-00" in embed.description
     assert "uuid-00" in embed.description
-
-
-@pytest.mark.asyncio
-async def test_check_keepdata_requires_owner(
-    module: Any, keep: Any, ctx_factory: Any, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    monkeypatch.setattr(module, "is_KeJC", lambda user_id: False)
-    ctx = ctx_factory()
-
-    await keep.check_keepdata.callback(keep, ctx)
-
-    ctx.send.assert_not_awaited()
-
-
-@pytest.mark.asyncio
-async def test_check_keepdata_reports_tasks(
-    module: Any, keep: Any, ctx_factory: Any, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    monkeypatch.setattr(module, "is_KeJC", lambda user_id: True)
-    monkeypatch.setattr(module, "reminder_tasks", {"u-1": "task"})
-    ctx = ctx_factory()
-
-    await keep.check_keepdata.callback(keep, ctx)
-
-    ctx.send.assert_awaited_once_with(str({"u-1": "task"}))

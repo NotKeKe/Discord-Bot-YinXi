@@ -16,7 +16,6 @@ from core.classes import Cog_Extension
 from core.functions import (
     mongo_db_client,
     create_basic_embed,
-    is_testing_guild,
     secondToReadable,
     START_TIME
 )
@@ -279,11 +278,6 @@ class BotStats(Cog_Extension):
 
         await ctx.send(embed=eb)
 
-    @commands.command(name="num_guilds")
-    @is_testing_guild()
-    async def num_guilds(self, ctx: commands.Context):
-        await ctx.send(len(self.bot.guilds))
-        await ctx.send(", ".join([guild.name for guild in self.bot.guilds]))
 
 
 async def setup(bot):

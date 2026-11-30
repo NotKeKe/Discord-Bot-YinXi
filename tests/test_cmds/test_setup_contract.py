@@ -1,9 +1,6 @@
 """`cmds/` 各模組的載入契約（setup / Cog 類別）。
 
-只涵蓋「模組最底部有有效 `setup()`」的檔案：
-- `cool.py` 依需求排除。
-- `giveaway.py` 沒有 `setup`。
-- `events_recording.py` 的 `setup` 被註解掉了。
+只涵蓋「模組最底部有有效 `setup()`」的檔案：`cool.py` 依需求排除。
 """
 
 from __future__ import annotations
@@ -28,7 +25,6 @@ SETUP_MODULES: dict[str, str] = {
     "cmds.apiCog": "ApiCog",
     "cmds.bot_info_help": "BotInfoAndHelp",
     "cmds.bot_status": "Status",
-    "cmds.cambridge_channel": "CambridgeChannel",
     "cmds.channel_history": "ChannelHistory",
     "cmds.counting": "Counting",
     "cmds.error": "ErrorHandler",
@@ -41,10 +37,8 @@ SETUP_MODULES: dict[str, str] = {
     "cmds.play4": "Music",
     "cmds.qrcode": "QRcode",
     "cmds.skyblock_main": "skyblock_main",
-    "cmds.skyblock_mayor": "skyblock_mayor",
     "cmds.sub_yt": "SubYT",
     "cmds.suggest_report": "SuggestReport",
-    "cmds.testtemp": "TestTemp",
     "cmds.tic_tac_toe": "TicTacToe",
     "cmds.total_stats": "BotStats",
     "cmds.translator": "Translator",
@@ -53,7 +47,7 @@ SETUP_MODULES: dict[str, str] = {
 }
 
 # 這些模組在 import 時會讀 `setting.json`，缺少時直接 skip。
-SETTING_JSON_REQUIRED = {"cmds.skyblock_main", "cmds.skyblock_mayor"}
+SETTING_JSON_REQUIRED = {"cmds.skyblock_main"}
 
 # 依需求排除的模組
 UNTESTED_MODULES = {"cmds.cool"}

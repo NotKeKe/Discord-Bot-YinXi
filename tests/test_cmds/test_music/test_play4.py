@@ -34,7 +34,6 @@ EXPECTED_COMMANDS = {
     "add_custom_list",
     "show_custom_list",
     "delete_custom_list",
-    "clear_play_web",
 }
 
 
@@ -55,7 +54,7 @@ async def test_play4_has_prefix_only_player_commands(bot: Any) -> None:
 
     names = {str(command.name) for command in cog.get_commands()}
 
-    assert {"show_players", "curr_player", "clear_players"} <= names
+    assert {"show_players", "curr_player"} <= names
 
 
 @pytest.mark.asyncio

@@ -60,7 +60,7 @@ LOCALES = ("en-US", "zh-TW", "zh-CN")
 
 # 乾淨 checkout（CI）沒有 .gitignore 掉的資料檔，但有些模組在 import 時就會讀：
 # - core/functions.py 需要 ./cmds/data.json/admins.json，否則 `admins` 不會被定義
-# - cmds/testtemp.py 在 import 時會 open('./setting.json')
+# - cmds/skyblock_main.py 在 import 時會 open('./setting.json')
 _DATA_DIR = PROJECT_ROOT / "cmds" / "data.json"
 _DATA_DIR.mkdir(parents=True, exist_ok=True)
 _ADMINS_FILE = _DATA_DIR / "admins.json"

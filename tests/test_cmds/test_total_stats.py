@@ -124,17 +124,6 @@ async def test_machine_stats_builds_embed(module: Any, cog: Any, monkeypatch: py
 
 
 @pytest.mark.asyncio
-async def test_num_guilds(module: Any, cog: Any) -> None:
-    ctx = make_ctx()
-
-    await cog.num_guilds.callback(cog, ctx)
-
-    assert ctx.send.await_count == 2
-    assert ctx.send.await_args_list[0].args[0] == 2
-    assert "Guild A" in ctx.send.await_args_list[1].args[0]
-
-
-@pytest.mark.asyncio
 async def test_bot_stats_embed(module: Any, cog: Any, monkeypatch: pytest.MonkeyPatch) -> None:
     collection = FakeCollection()
     collection.find_one = AsyncMock(

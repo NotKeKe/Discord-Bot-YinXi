@@ -5,7 +5,6 @@ from discord.app_commands import Choice
 from discord.ext import commands, tasks
 import traceback
 import copy
-from httpx import AsyncClient
 from typing import Optional
 
 from cmds.music_bot.play4.player import Player, loop_option
@@ -17,7 +16,7 @@ from cmds.music_bot.play4.play_list import add_to_custom_list, CustomListPlayer,
 from cmds.music_bot.play4.autocomplete import *
 
 from core.classes import Cog_Extension
-from core.functions import KeJCID, create_basic_embed, DC_BOT_PASSED_KEY
+from core.functions import KeJCID, create_basic_embed
 from core.translator import locale_str, load_translated, get_translate
 
 players: dict[int, Player] = {}
@@ -371,27 +370,6 @@ class Music(Cog_Extension):
             eb.set_author(name=ctx.author.name, icon_url=ctx.author.avatar.url if ctx.author.avatar else ctx.author.default_avatar.url)
             await ctx.send(embed=eb, view=view)
 
-    @commands.hybrid_command(name=locale_str('clear_play_web'), description=locale_str('clear_play_web'))
-    async def clear_play_web(self, ctx: commands.Context):
-        async with ctx.typing():
-            if not ctx.guild: return
-            
-            try:
-                # await redis_client.srem('musics_player_ids', f'{ctx.guild.id}:{player._uuid}') # type: ignore , having no idea how to delete
-                async with AsyncClient(headers={'DC-BOT-API-KEY': DC_BOT_PASSED_KEY}) as client:
-                    resp = await client.post(
-                        'http://api_server:3000/player/delete_song',
-                        data={'guild_id': ctx.guild.id}
-                    )
-
-                if resp.status_code != 200:
-                    await ctx.send((await get_translate('send_clear_play_web_error', ctx)).format(err=f'{resp.status_code} {resp.text}'))
-                else:
-                    await ctx.send(await get_translate('send_clear_play_web_success', ctx))
-            except Exception as e:
-                await ctx.send((await get_translate('send_clear_play_web_error', ctx)).format(err=e))
-                traceback.print_exc()
-
     @commands.command(name='show_players')
     async def show_players(self, ctx: commands.Context):
         if str(ctx.author.id) != KeJCID: return
@@ -413,13 +391,6 @@ class Music(Cog_Extension):
         with open(Path(__file__).parent / 'test.txt', 'r', encoding='utf-8') as f:
             f.write(player.__dict__)
         await ctx.send('Done')
-
-    @commands.command(name='clear_players')
-    async def clear_players(self, ctx: commands.Context):
-        if str(ctx.author.id) != KeJCID: return
-        global players
-        players = {}
-        await ctx.send('已清除players', ephemeral=True)
 
     @tasks.loop(minutes=1)
     async def check_left_channel(self):

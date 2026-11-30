@@ -33,10 +33,3 @@ def module() -> Any:
 )
 def test_remove_color_codes(module: Any, raw: str, expected: str) -> None:
     assert module.remove_color_codes(raw) == expected
-
-
-def test_get_dict_forwards_events(module: Any, monkeypatch: pytest.MonkeyPatch) -> None:
-    events = {"upcoming": [{"name": "Fishing Festival"}]}
-    monkeypatch.setattr(module.skyblock_events, "show_next_events", lambda: events)
-
-    assert module.get_dict() == events
