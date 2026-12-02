@@ -15,6 +15,7 @@ from cmds.ai_chat.chat import gener_title
 from cmds.ai_chat.tools.map import image_generate, video_generate
 from cmds.ai_chat.utils import model, chat_history_autocomplete, model_autocomplete, add_history_button, add_think_button
 from cmds.ai_chat.utils.config import DEFAULT_MODEL
+from cmds.ai_chat.chat.translate import translate
 
 logger = logging.getLogger(__name__)
 
@@ -189,6 +190,34 @@ class AIChat(Cog_Extension):
                 await ctx.send(string)
         except Exception as e:
             await ctx.send((await get_translate('send_video_generate_fail', ctx)).format(e=e), ephemeral=True)
+
+    @commands.hybrid_command(name=locale_str('translate'), description=locale_str('translate'))
+    @app_commands.describe(content=locale_str('translate_content'), target=locale_str('translate_target'))
+    async def translate(self, ctx: commands.Context, content: str, target:str = 'zh-TW'):
+        async with ctx.typing():
+            '''i18n'''
+            yinxi_translated = await get_translate('yin_xi', ctx)
+            ''''''
+
+            user_lang_code = None
+            if ctx.interaction:
+                user_lang_code = ctx.interaction.locale.value
+            else:
+                if ctx.guild:
+                    user_lang_code = ctx.guild.preferred_locale.value
+
+            translated, used_model = await translate(
+                prompt=content,
+                to_lang=target, 
+                ctx=ctx,
+                **({'user_lang_code': user_lang_code} if user_lang_code else {})
+                )
+            
+            embed = create_basic_embed(description=translated, 功能=yinxi_translated, color=ctx.author.color)
+            embed.set_author(name=ctx.author.name, icon_url=ctx.author.avatar.url if ctx.author.avatar else None)
+            embed.set_footer(text=f'Powered by {used_model or DEFAULT_MODEL}')
+
+            await ctx.send(embed=embed)
 
 async def setup(bot):
     await bot.add_cog(AIChat(bot))
