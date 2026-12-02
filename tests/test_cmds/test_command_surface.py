@@ -112,20 +112,14 @@ SURFACE: dict[str, dict[str, Any]] = {
     "cmds.main": {
         "cog": "Main",
         "commands": {
-            "owner_id",
             "ping",
             "avatar",
-            "get_system_channel",
             "add_admin",
             "server_info",
-            "convert_timestamp",
-            "tw_high_school_score_calculator",
             "lang",
-            "image_to_base64",
             "random_uuid",
             "petpet",
         },
-        "aliases": {"owner_id": {"ownerid"}},
         "listeners": set(),
     },
     "cmds.pjsk": {
@@ -181,11 +175,6 @@ SURFACE: dict[str, dict[str, Any]] = {
         "cog": "WorldChat",
         "commands": {"world_chat", "report_bad_image"},
         "listeners": {"on_message", "on_ready"},
-    },
-    "cmds.x_downloader": {
-        "cog": "XDownloader",
-        "commands": {"x_download"},
-        "listeners": set(),
     },
 }
 

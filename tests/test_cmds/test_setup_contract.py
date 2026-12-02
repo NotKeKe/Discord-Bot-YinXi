@@ -43,7 +43,6 @@ SETUP_MODULES: dict[str, str] = {
     "cmds.total_stats": "BotStats",
     "cmds.translator": "Translator",
     "cmds.world_chat": "WorldChat",
-    "cmds.x_downloader": "XDownloader",
 }
 
 # 這些模組在 import 時會讀 `setting.json`，缺少時直接 skip。

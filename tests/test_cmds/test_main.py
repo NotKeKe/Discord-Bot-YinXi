@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import importlib
 import io
-import re
 import sqlite3
 import uuid
 from types import SimpleNamespace
@@ -91,68 +90,6 @@ async def test_avatar_without_any_avatar(cog: Any, fake_bot: Any) -> None:
 
 
 @pytest.mark.asyncio
-async def test_get_system_channel(cog: Any, fake_bot: Any) -> None:
-    channel = make_channel(555, name="system")
-    guild = make_guild(system_channel=channel)
-    ctx = make_ctx(fake_bot, guild=guild)
-
-    await cog.systemChannel.callback(cog, ctx)
-
-    ctx.send.assert_awaited_once_with(channel.mention)
-
-
-@pytest.mark.asyncio
-async def test_get_system_channel_without_channel(cog: Any, fake_bot: Any) -> None:
-    guild = make_guild(system_channel=None)
-    ctx = make_ctx(fake_bot, guild=guild)
-
-    await cog.systemChannel.callback(cog, ctx)
-
-    ctx.send.assert_awaited_once()
-    assert isinstance(last_call(ctx.send).args[0], str)
-
-
-@pytest.mark.asyncio
-async def test_get_system_channel_in_dm(cog: Any, fake_bot: Any) -> None:
-    ctx = make_ctx(fake_bot, in_guild=False)
-
-    await cog.systemChannel.callback(cog, ctx)
-
-    ctx.send.assert_awaited_once_with("You are not in a server.")
-
-
-@pytest.mark.asyncio
-async def test_convert_timestamp(cog: Any, fake_bot: Any) -> None:
-    ctx = make_ctx(fake_bot)
-
-    await cog.unixSecondToReadalbe.callback(cog, ctx, unix_second="1754562468")
-
-    value = last_call(ctx.send).args[0]
-    assert re.fullmatch(r"\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}", value)
-
-
-@pytest.mark.asyncio
-async def test_convert_timestamp_accepts_milliseconds(cog: Any, fake_bot: Any) -> None:
-    ctx = make_ctx(fake_bot)
-
-    await cog.unixSecondToReadalbe.callback(cog, ctx, unix_second="1754562468")
-    seconds = last_call(ctx.send).args[0]
-    await cog.unixSecondToReadalbe.callback(cog, ctx, unix_second="1754562468464")
-
-    assert last_call(ctx.send).args[0] == seconds
-
-
-@pytest.mark.asyncio
-async def test_convert_timestamp_rejects_text(cog: Any, fake_bot: Any) -> None:
-    ctx = make_ctx(fake_bot)
-
-    await cog.unixSecondToReadalbe.callback(cog, ctx, unix_second="not-a-number")
-
-    ctx.send.assert_awaited_once()
-    assert isinstance(last_call(ctx.send).args[0], str)
-
-
-@pytest.mark.asyncio
 async def test_server_info_embed(cog: Any, fake_bot: Any) -> None:
     members = [
         SimpleNamespace(bot=False, status=SimpleNamespace(), global_name="A"),
@@ -173,41 +110,6 @@ async def test_server_info_embed(cog: Any, fake_bot: Any) -> None:
     embed = last_call(ctx.send).kwargs["embed"]
     assert embed.fields[0].value == "Guild X"
     assert len(embed.fields) >= 5
-
-
-@pytest.mark.asyncio
-async def test_high_school_score_without_image(cog: Any, fake_bot: Any) -> None:
-    ctx = make_ctx(fake_bot)
-
-    await cog.high_school_totalScore_calculate.callback(
-        cog,
-        ctx,
-        國文=10,
-        英文=20,
-        數學=30,
-        化學=1,
-        生物=1,
-        物理=1,
-        歷史=1,
-        地理=1,
-        公民=1,
-        體育=1,
-    )
-
-    embed = last_call(ctx.send).kwargs["embed"]
-    assert embed.fields[0].value == "`254`"
-    assert embed.fields[1].value == "`67`"
-
-
-@pytest.mark.asyncio
-async def test_high_school_score_image_requires_prompt(cog: Any, fake_bot: Any) -> None:
-    ctx = make_ctx(fake_bot)
-    image = SimpleNamespace(url="https://cdn.example/exam.jpg")
-
-    await cog.high_school_totalScore_calculate.callback(cog, ctx, image=image)
-
-    ctx.send.assert_awaited_once()
-    assert last_call(ctx.send).kwargs["ephemeral"] is True
 
 
 @pytest.mark.asyncio
