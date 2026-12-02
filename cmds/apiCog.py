@@ -1,11 +1,8 @@
-import asyncio
 import base64
 import io
-import os
 import re
 import traceback
 
-import aiofiles
 import aiohttp
 import discord
 from discord import app_commands
@@ -216,19 +213,11 @@ class ApiCog(Cog_Extension):
                     button = discord.ui.Button(label=button_str.format(type=mods_str if mods != 'None' else plugins_str), style=discord.ButtonStyle.blurple)
                     async def button_callback(interaction: discord.Interaction, *args):
                         text = '\n'.join([f"{item['name']} - {item['version']}" for item in (mods if mods != 'None' else plugins)])
-                        path = './data/temp'
-                        new_path = f'{path}/minecraft_server_status_{ctx.author.id}.txt'
+                        file_buffer = io.BytesIO(text.encode('utf-8'))
 
-                        async with aiofiles.open(new_path, mode='w', encoding='utf-8') as f:
-                            await f.write(text)
-
-                        file = discord.File(new_path, f'minecraft_server_status_{ctx.author.id}.txt')
+                        file = discord.File(file_buffer, f'minecraft_server_status_{ctx.author.id}.txt')
 
                         await interaction.response.send_message(file=file)
-                        await asyncio.sleep(300)
-                        
-                        try: os.remove(new_path)
-                        except: ...
                     button.callback = button_callback # type: ignore
                     view.add_item(button)
 
