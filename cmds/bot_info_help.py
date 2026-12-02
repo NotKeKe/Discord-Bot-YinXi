@@ -108,38 +108,6 @@ class BotInfoAndHelp(Cog_Extension):
     async def on_ready(self):
         print(f'已載入「{__name__}」')
 
-    # bot info
-    @commands.hybrid_command(name=locale_str("botinfo"), description=locale_str("botinfo"))
-    async def botinfo(self, ctx: commands.Context):
-        '''為什麼你需要幫助:thinking:'''
-        async with ctx.typing():
-            '''i18n'''
-            eb_data = await get_translate('embed_botinfo_info', ctx)
-            eb_data = load_translated(eb_data)[0]
-            button_label = await get_translate('button_botinfo_command_intro_label', ctx)
-            ''''''
-
-            cogs_list = ", ".join(sorted([cogname for cogname in self.bot.cogs]))
-
-            embed = discord.Embed(title=' ', description=" ", color=discord.Color.blue(), timestamp=datetime.now())
-            embed.set_author(name=eb_data.get('author'), url=None)
-            
-            for field in eb_data.get('fields', []):
-                name = field.get('name')
-                value = field.get('value', '').format(cogs_list=cogs_list)
-                inline = field.get('inline', True)
-                embed.add_field(name=name, value=value, inline=inline)
-
-            view = discord.ui.View()
-            button = discord.ui.Button(label=button_label)
-            async def button_callback(interaction: discord.Interaction):
-                await ctx.invoke(self.bot.get_command('help'))
-                await interaction.response.defer()
-            button.callback = button_callback # type: ignore
-            view.add_item(button)
-
-            await ctx.send(embed=embed, view=view)
-
     @commands.hybrid_command(name=locale_str('help'), description=locale_str('help'), aliases=['helping'])
     @app_commands.describe(cog_name=locale_str('help_cog_name'), cmd_name=locale_str('help_cmd_name'))
     @app_commands.autocomplete(cog_name=cogName_autocomplete, cmd_name=cmdName_autocomplete)
