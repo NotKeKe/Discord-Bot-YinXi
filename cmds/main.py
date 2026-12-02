@@ -21,32 +21,6 @@ class Main(Cog_Extension):
     async def cog_load(self):
         print(f'已載入「{__name__}」')
 
-    #Owner ID回覆
-    @commands.hybrid_command(name=locale_str("owner_id"), description=locale_str("owner_id"), aliases=['ownerid'])
-    async def ownerid(self, ctx: commands.Context):
-        '''
-        [管理員id回覆
-        會傳個訊息跟你說這群的群主名字 跟他的ID
-        '''
-        async with ctx.typing():
-            if not ctx.guild: return await ctx.send('You are not in a server.')
-
-            '''i18n'''
-            eb_template = await get_translate('embed_owner_id', ctx)
-            eb_data = load_translated(eb_template)[0]
-            author_name = eb_data.get('author')
-            title = eb_data.get('title')
-            field_name = eb_data.get('field').get('name')
-            ''''''
-            try:
-                guild_owner = await self.bot.fetch_user(int(ctx.guild.owner_id) if ctx.guild.owner_id else -1)
-            except:
-                return await ctx.send('Owner not found.')
-            embed=discord.Embed(title=title.format(owner_mention=guild_owner.mention), color=discord.Color.blue(), timestamp=datetime.now())
-            embed.set_author(name=author_name)
-            embed.add_field(name=field_name, value=ctx.guild.owner_id, inline=False)
-            await ctx.send(embed=embed)
-
     #取得延遲
     @commands.hybrid_command(name=locale_str("ping"), description=locale_str("ping"))
     async def ping(self, ctx: commands.Context):
@@ -89,17 +63,6 @@ class Main(Cog_Extension):
                     return
                 
                 await ctx.send(embed=embed)
-    
-    #獲得該guild的system channel
-    @commands.hybrid_command(name=locale_str('get_system_channel'), description=locale_str('get_system_channel'))
-    async def systemChannel(self, ctx: commands.Context):
-        async with ctx.typing():
-            if not ctx.guild: return await ctx.send('You are not in a server.')
-            channel = ctx.guild.system_channel
-            if channel is None:
-                await ctx.send(await get_translate('send_get_system_channel_no_system_channel', ctx))
-            else:
-                await ctx.send(channel.mention)
 
     @commands.command(name='add_admin')
     async def add_admin(self, ctx: commands.Context, userID: Optional[int] = None):
@@ -144,55 +107,6 @@ class Main(Cog_Extension):
                 eb.add_field(name=field.get('name'), value=values[i])
             await ctx.send(embed=eb)
 
-    @commands.hybrid_command(name=locale_str('convert_timestamp'), description=locale_str('convert_timestamp'))
-    @app_commands.describe(unix_second=locale_str('convert_timestamp_timestamp'))
-    async def unixSecondToReadalbe(self, ctx: commands.Context, unix_second: str):
-        async with ctx.typing():
-            try: unix_second = float(unix_second) # type: ignore
-            except: return await ctx.send(await get_translate('send_convert_timestamp_invalid_number', ctx))
-            readable = UnixToReadable(unix_second)
-            await ctx.send(readable)
-
-    @commands.hybrid_command(name=locale_str('tw_high_school_score_calculator'), description=locale_str('tw_high_school_score_calculator'))
-    @app_commands.guilds(discord.Object(testing_guildID))
-    @app_commands.describe(image=locale_str('tw_high_school_score_calculator_image'), prompt=locale_str('tw_high_school_score_calculator_prompt'))
-    async def high_school_totalScore_calculate(self, ctx: commands.Context, 國文: float = 0.0, 英文: float = 0.0, 數學: float = 0.0, 化學: float = 0.0, 生物: float = 0.0, 物理: float = 0.0, 歷史: float = 0.0, 地理: float = 0.0, 公民: float = 0.0, 體育: float = 0.0, image: Optional[discord.Attachment] = None, prompt: Optional[str] = None):
-        async with ctx.typing():
-            '''i18n'''
-            eb_template = await get_translate('embed_tw_high_school_score_calculator', ctx)
-            eb_data = load_translated(eb_template)[0]
-            title = eb_data.get('title')
-            fields = eb_data.get('fields')
-            weighted_field_name = fields[0].get('name')
-            unweighted_field_name = fields[1].get('name')
-            ai_response_field_name = fields[2].get('name')
-            ''''''
-            eb = create_basic_embed(功能=title, color=ctx.author.color, time=False)
-
-            if not image:
-                weight_total = (國文 + 數學 + 英文) * 4 + (化學 + 生物 + 物理 + 歷史 + 地理 + 公民 + 體育) * 2
-                total = 國文 + 數學 + 英文 + 化學 + 生物 + 物理 + 歷史 + 地理 + 公民 + 體育
-                eb.add_field(name=weighted_field_name, value=f'`{weight_total}`')
-                eb.add_field(name=unweighted_field_name, value=f'`{total}`')
-                await ctx.send(embed=eb)
-            else:
-                if not prompt: return await ctx.send(await get_translate('send_tw_high_school_score_calculator_no_prompt', ctx), ephemeral=True)
-                os.makedirs('./data/upload', exist_ok=True)
-                path = f'./data/upload/{ctx.author.id}_{UnixNow()}_{uuid.uuid4()}.jpg'
-                absolute_path = os.path.abspath(path)
-                final_url = f'https://yinxi.keketw.dpdns.org/api/image/?path={absolute_path}'
-                await ctx.send(final_url)
-
-                await download_image(image.url, path=path)
-
-                result = await image_read(prompt, final_url)
-                eb.add_field(name=ai_response_field_name, value=result)
-                eb.set_footer(text='Powered by glm-4v-flash')
-                await ctx.send(embed=eb)
-
-                await asyncio.sleep(300)
-                os.remove(path)
-
     @commands.hybrid_command(name=locale_str('lang'), description=locale_str('lang'))
     @app_commands.describe(lang=locale_str('lang_lang'))
     @app_commands.choices(lang=[app_commands.Choice(name=l, value=l) for l in ('en-US', 'zh-TW', 'zh-CN')])
@@ -216,16 +130,6 @@ class Main(Cog_Extension):
                 await db.commit()
 
             await ctx.send((await get_translate('send_lang_success', ctx)).format(lang=lang), ephemeral=True)
-
-    @commands.hybrid_command(name=locale_str('image_to_base64'), description=locale_str('image_to_base64'))
-    async def _to_base64(self, ctx: commands.Context, image_url: str):
-        async with ctx.typing():
-            base64_str = await image_to_base64(image_url)
-            
-            bytes_io = io.BytesIO(base64_str.encode())
-            file = discord.File(bytes_io, 'base64.txt')
-
-            await ctx.send(file=file)
 
     @commands.hybrid_command(name=locale_str('random_uuid'), description=locale_str('random_uuid'))
     async def _random_uuid(self, ctx: commands.Context):
