@@ -32,25 +32,6 @@ class skyblock_main(Cog_Extension):
     async def on_ready(self):
         print(f'已載入「{__name__}」')
 
-    @tasks.loop(hours=2)  # 每 2 小時執行一次
-    async def update_embed_task(self):
-        try:
-            messsage_channel = int(jdata['skyblock_events'])
-            channel = self.bot.get_channel(messsage_channel)
-        except:
-            try: 
-                user = await self.bot.fetch_user(int(jdata['KeJC_ID']))
-                await user.send("無法取得頻道") 
-                return
-            except discord.Forbidden: 
-                return
-        # await self.bot.get_user(int(jdata['KeJC_ID'])).send("已開始追蹤New Year Celebration活動")
-
-        delay = sb.time_until_new_year_celebration()
-        if delay < 7200:
-            await asyncio.sleep(delay)
-            await channel.send("New Year Cake!")
-
     @commands.hybrid_command(name="uuid", description="取得玩家的uuid")
     @discord.app_commands.describe(username="輸入使用者名稱(ID)")
     async def uuid(self, ctx, username: str):
