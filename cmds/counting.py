@@ -1,12 +1,14 @@
 import discord
-from discord.ext import commands, tasks
+from discord.ext import commands
 from typing import Optional
 
-from core.functions import read_json, write_json, create_basic_embed, math_round
+from motor.motor_asyncio import AsyncIOMotorCollection
+
+from core.functions import mongo_db_client, create_basic_embed, math_round
 from core.translator import locale_str, load_translated, get_translate
 from core.classes import Cog_Extension, get_bot
 
-PATH = './cmds/data.json/counting.json'
+db_key = 'counting'
 
 example_data = {
     '123456789': {
@@ -15,36 +17,41 @@ example_data = {
     }
 }
 
+class CountingStorage:
+    """數數接龍的資料存取層。
+
+    之後若要更換資料庫，只要改寫這個類別，Counting 不必跟著改。
+    文件格式: {'_id': 頻道ID(int), 'user': 上一次發話者ID, 'count': 目前數字}
+    """
+
+    def __init__(self, collection: AsyncIOMotorCollection = mongo_db_client[db_key]['channels']):
+        self.collection = collection
+
+    async def get(self, channelID: str) -> Optional[dict]:
+        doc = await self.collection.find_one({'_id': int(channelID)})
+        if doc is None: return None
+        return {
+            'user': doc.get('user', 0),
+            'count': doc.get('count', 0)
+        }
+
+    async def set(self, channelID: str, userID: int, count: int):
+        await self.collection.update_one(
+            {'_id': int(channelID)},
+            {'$set': {'user': userID, 'count': count}},
+            upsert=True
+        )
+
+    async def delete(self, channelID: str):
+        await self.collection.delete_one({'_id': int(channelID)})
+
 class Counting(Cog_Extension):
-    data: Optional[dict] = None
-    is_update = False
-
-    @classmethod
-    def initdata(cls):
-        if cls.data is None:
-            cls.data = read_json(PATH)
-
-    @classmethod
-    def writeData(cls, data):
-        if data is None:
-            cls.data = data
-        cls.is_update = True
-
-    @classmethod
-    def timedStorage(cls):
-        write_json(cls.data, PATH)
-        cls.is_update = False
+    def __init__(self, bot: commands.Bot):
+        super().__init__(bot)
+        self.storage = CountingStorage()
 
     async def cog_load(self):
         print(f'已載入「{__name__}」')
-        self.storage_data_task.start()
-
-    async def cog_unload(self):
-        self.storage_data_task.cancel()
-
-    @commands.Cog.listener()
-    async def on_ready(self):
-        self.initdata()
 
     @commands.Cog.listener()
     async def on_message(self, message: discord.Message):
@@ -54,14 +61,12 @@ class Counting(Cog_Extension):
             content = float(message.content.strip())
             content = int(math_round(content))
         except: return
-        self.initdata()
         channelID = str(message.channel.id)
-        data = self.__class__.data
-        if not data: return
-        if channelID not in data: return
+        channel_data = await self.storage.get(channelID)
+        if channel_data is None: return
 
-        preUserID = data[channelID].get('user')
-        count = data[channelID].get("count")
+        preUserID = channel_data.get('user')
+        count = channel_data.get('count')
         eb = None
         userID = message.author.id
 
@@ -100,9 +105,7 @@ class Counting(Cog_Extension):
             count += 1
             await message.add_reaction('✅')
         
-        data[channelID]['count'] = count
-        data[channelID]['user'] = userID
-        self.writeData(data)
+        await self.storage.set(channelID, userID, count)
         if eb:
             await message.channel.send(message.author.mention, embed=eb)
 
@@ -114,32 +117,13 @@ class Counting(Cog_Extension):
             set_success_str = await get_translate('send_counting_set_success', ctx)
             ''''''
 
-            self.initdata()
-            data = self.__class__.data
-            if not data:
-                return await ctx.send('No data loaded, please report this error with `/report`')
-
             channelID = str(ctx.channel.id)
-            if channelID in data:
-                del data[channelID]
-                self.writeData(data)
+            if await self.storage.get(channelID) is not None:
+                await self.storage.delete(channelID)
                 return await ctx.send(remove_success_str)
-            
-            data[channelID] = {
-                'user': 0,
-                'count': 0
-            }
-            self.writeData(data)
+
+            await self.storage.set(channelID, 0, 0)
             await ctx.send(set_success_str)
-
-    @tasks.loop(minutes=1)
-    async def storage_data_task(self):
-        if not self.__class__.is_update: return
-        self.timedStorage()
-
-    @storage_data_task.before_loop
-    async def storage_data_task_before_loop(self):
-        await self.bot.wait_until_ready()
 
 async def setup(bot):
     await bot.add_cog(Counting(bot))
