@@ -41,7 +41,6 @@ SETUP_MODULES: dict[str, str] = {
     "cmds.suggest_report": "SuggestReport",
     "cmds.tic_tac_toe": "TicTacToe",
     "cmds.total_stats": "BotStats",
-    "cmds.translator": "Translator",
     "cmds.world_chat": "WorldChat",
 }
 
@@ -116,15 +115,3 @@ async def test_setup_registers_exactly_one_cog(module_name: str, fake_bot: Recor
     registered = fake_bot.added_cogs[0]
     assert type(registered).__name__ == expected_cog
     assert list(fake_bot.cogs) == [expected_cog]
-
-
-@pytest.mark.asyncio
-async def test_setup_contract_does_not_start_cog_load(fake_bot: RecordingBot) -> None:
-    """RecordingBot 只記錄 add_cog，不會觸發 cog_load（避免 Mongo / tasks.loop 副作用）。"""
-
-    module = import_cmds_module("cmds.counting")
-
-    await module.setup(fake_bot)
-
-    assert module.Counting.storage_data_task.is_running() is False
-

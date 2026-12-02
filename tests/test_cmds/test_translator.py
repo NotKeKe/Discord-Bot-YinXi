@@ -1,4 +1,4 @@
-"""`cmds/translator.py`：`/translate` 指令。"""
+"""`cmds/ai_three.py`：`/translate` 指令（Translator Cog 已併入 ai_three）。"""
 
 from __future__ import annotations
 
@@ -14,12 +14,12 @@ from tests.helpers import last_call
 
 @pytest.fixture
 def module() -> Any:
-    return importlib.import_module("cmds.translator")
+    return importlib.import_module("cmds.ai_three")
 
 
 @pytest.fixture
 def cog(module: Any, bot: Any) -> Any:
-    return module.Translator(bot)
+    return module.AIChat(bot)
 
 
 @pytest.mark.asyncio

@@ -35,7 +35,7 @@ SURFACE: dict[str, dict[str, Any]] = {
     },
     "cmds.ai_three": {
         "cog": "AIChat",
-        "commands": {"chat", "image_generate", "video_generate"},
+        "commands": {"chat", "image_generate", "video_generate", "translate"},
         "listeners": {"on_ready"},
     },
     "cmds.apiCog": {
@@ -72,7 +72,7 @@ SURFACE: dict[str, dict[str, Any]] = {
         "cog": "Counting",
         "commands": {"counting"},
         "aliases": {"counting": {"count"}},
-        "listeners": {"on_message", "on_ready"},
+        "listeners": {"on_message"},
     },
     "cmds.error": {
         "cog": "ErrorHandler",
@@ -165,11 +165,6 @@ SURFACE: dict[str, dict[str, Any]] = {
             "on_command_error",
             "on_ready",
         },
-    },
-    "cmds.translator": {
-        "cog": "Translator",
-        "commands": {"translate"},
-        "listeners": {"on_ready"},
     },
     "cmds.world_chat": {
         "cog": "WorldChat",
