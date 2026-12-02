@@ -107,30 +107,6 @@ class Main(Cog_Extension):
                 eb.add_field(name=field.get('name'), value=values[i])
             await ctx.send(embed=eb)
 
-    @commands.hybrid_command(name=locale_str('lang'), description=locale_str('lang'))
-    @app_commands.describe(lang=locale_str('lang_lang'))
-    @app_commands.choices(lang=[app_commands.Choice(name=l, value=l) for l in ('en-US', 'zh-TW', 'zh-CN')])
-    async def _lang(self, ctx: commands.Context, lang: str):
-        async with ctx.typing():
-            if lang not in ('en-US', 'zh-TW', 'zh-CN'):
-                return await ctx.send(await get_translate('send_lang_invalid_lang', ctx))
-            
-            async with aiosqlite.connect('./data/user_lang.db') as db:
-                cursor = await db.execute('SELECT lang FROM users WHERE user_id = ?', (ctx.author.id,))
-                result = await cursor.fetchone()
-                if result: pre = result[0]
-                else: pre = None
-                if pre == lang: return await ctx.send((await get_translate('send_lang_same_lang', ctx)).format(lang=lang))
-
-                await db.execute('''INSERT INTO users (user_id, lang)
-                                    VALUES (?, ?)
-                                    ON CONFLICT(user_id) DO UPDATE SET
-                                        lang = excluded.lang
-                                ''', (ctx.author.id, lang))
-                await db.commit()
-
-            await ctx.send((await get_translate('send_lang_success', ctx)).format(lang=lang), ephemeral=True)
-
     @commands.hybrid_command(name=locale_str('random_uuid'), description=locale_str('random_uuid'))
     async def _random_uuid(self, ctx: commands.Context):
         async with ctx.typing():
