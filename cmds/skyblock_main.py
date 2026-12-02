@@ -12,14 +12,7 @@ from dotenv import load_dotenv
 from cmds.skyblock_commands_foldor import skyblock_commands
 
 # get env
-load_dotenv()
-TOKEN = os.getenv('DISCORD_TOKEN')
-KeJC_ID = int(os.getenv('KeJC_ID'))
 api_key = os.getenv('tmp_hypixel_api_key')
-
-current_directory = os.getcwd()
-with open(f"{current_directory}/setting.json", "r") as jfile:
-    jdata = json.load(jfile)
 
 sb = skyblock_commands.Skyblock(api_key=api_key)
 
@@ -32,22 +25,25 @@ class skyblock_main(Cog_Extension):
     async def on_ready(self):
         print(f'已載入「{__name__}」')
 
+    async def cog_unload(self):
+        await sb.close()
+
     @commands.hybrid_command(name="uuid", description="取得玩家的uuid")
     @discord.app_commands.describe(username="輸入使用者名稱(ID)")
     async def uuid(self, ctx, username: str):
         try:
-            await ctx.send(sb.get_uuid(player_name=username))
+            await ctx.send(await sb.get_uuid(player_name=username))
         except Exception as exception:
             await ctx.invoke(self.bot.get_command('errorresponse'), 檔案名稱=__name__, 指令名稱=ctx.command.name, exception=exception, user_send=False)
 
     @commands.hybrid_command(name="mayor", description="取得當前skyblock的市長")
     async def get_mayor(self, ctx):
         try:
-            mayor, minister, lastUpdated = sb.get_mayor()
-            mayor_info = sb.get_mayor_information()
-            minister_info = sb.get_minister_information()
-            mayor_perks_info = sb.get_mayor_perks_description()
-            minister_perk_info = sb.get_minister_perk_description()
+            mayor, minister, lastUpdated = await sb.get_mayor()
+            mayor_info = await sb.get_mayor_information()
+            minister_info = await sb.get_minister_information()
+            mayor_perks_info = await sb.get_mayor_perks_description()
+            minister_perk_info = await sb.get_minister_perk_description()
 
             """下三行代碼為Copliot生成"""
             """清除mayor_perks_info中的 '§' 符號"""
