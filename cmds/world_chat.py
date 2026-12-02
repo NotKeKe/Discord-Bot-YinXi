@@ -2,29 +2,76 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 import time
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
+from typing import Optional
 import traceback
 
+from motor.motor_asyncio import AsyncIOMotorCollection
+
 from core.classes import Cog_Extension, get_bot
-from core.functions import create_basic_embed, read_json, write_json
+from core.functions import create_basic_embed, mongo_db_client
 from core.translator import locale_str, load_translated, get_translate
 
-path = './cmds/data.json/world_channels.json'
+db_key = 'world_chat'
 
 bad_image_channel = 1338022304306954251
 
-class WorldChat(Cog_Extension):
-    channels = None
+class WorldChatStorage:
+    """世界頻道的資料存取層。
 
-    @classmethod
-    def initchannel(cls):
-        if cls.channels is None:
-            cls.channels = read_json(path)
+    之後若要更換資料庫，只要改寫這個類別，WorldChat 不必跟著改。
+    頻道文件格式: {'_id': 頻道ID(int), 'guild_id': 伺服器ID, 'created_at': UTC datetime}
+    歷史文件格式: {'channel_id': ..., 'message_id': ..., 'author_id': ...,
+                   'author_name': ..., 'content': ..., 'attachments': [...],
+                   'created_at': UTC datetime}
+    """
+
+    def __init__(
+        self,
+        channels: AsyncIOMotorCollection = mongo_db_client[db_key]['channels'],
+        history: AsyncIOMotorCollection = mongo_db_client[db_key]['history']
+    ):
+        self.channels = channels
+        self.history = history
+
+    async def exists(self, channelID: int) -> bool:
+        return await self.channels.find_one({'_id': int(channelID)}) is not None
+
+    async def get_channels(self) -> list[int]:
+        return [doc['_id'] async for doc in self.channels.find({})]
+
+    async def add(self, channelID: int, guildID: Optional[int]):
+        await self.channels.update_one(
+            {'_id': int(channelID)},
+            {
+                '$set': {'guild_id': guildID},
+                '$setOnInsert': {'created_at': datetime.now(timezone.utc)}
+            },
+            upsert=True
+        )
+
+    async def remove(self, channelID: int):
+        await self.channels.delete_one({'_id': int(channelID)})
+
+    async def add_history(self, channelID: int, messageID: int, authorID: int, authorName: str, content: str, attachments: list[str]):
+        await self.history.insert_one({
+            'channel_id': int(channelID),
+            'message_id': int(messageID),
+            'author_id': int(authorID),
+            'author_name': authorName,
+            'content': content,
+            'attachments': attachments,
+            'created_at': datetime.now(timezone.utc)
+        })
+
+class WorldChat(Cog_Extension):
+    def __init__(self, bot: commands.Bot):
+        super().__init__(bot)
+        self.storage = WorldChatStorage()
 
     @commands.Cog.listener()
     async def on_ready(self):
         print(f'已載入「{__name__}」')
-        self.__class__.channels = read_json(path)
 
     @commands.Cog.listener()
     async def on_message(self, msg: discord.Message):
@@ -33,9 +80,8 @@ class WorldChat(Cog_Extension):
         '''
     
         if msg.author.bot: return
-        self.initchannel()
-        channels = self.__class__.channels
-        if msg.channel.id not in channels['channels']: return
+        channelID = msg.channel.id
+        if not await self.storage.exists(channelID): return
 
         # 使用者圖片
         attachments = [
@@ -46,9 +92,9 @@ class WorldChat(Cog_Extension):
 
         eb = create_basic_embed(color=msg.author.color)
 
-        for cnl in channels['channels']:
+        for cnl in await self.storage.get_channels():
             try:
-                if msg.channel.id == cnl: continue
+                if channelID == cnl: continue
                 channel = self.bot.get_channel(cnl)
 
                 '''i18n'''
@@ -73,14 +119,8 @@ class WorldChat(Cog_Extension):
                 print(f'An error occurred at world_chat: {e}')
 
         user_said = msg.content if not attachments else f"{f'{msg.content} | 'if msg.content else ''}{' '.join(attachments)}"
-            
-        time = datetime.now()
-        now = time.strftime("%Y-%m-%d %H:%M:%S")
 
-        channels['History'].append(f"{now} | {msg.author.global_name}: {user_said}")
-
-        self.__class__.channels = channels
-        write_json(channels, path)
+        await self.storage.add_history(channelID, msg.id, msg.author.id, msg.author.global_name, user_said, attachments) # ty: ignore[invalid-argument-type]
 
     @commands.hybrid_command(name=locale_str('world_chat'), description=locale_str('world_chat'))
     @app_commands.describe(是否取消=locale_str('world_chat_cancel'))
@@ -92,9 +132,6 @@ class WorldChat(Cog_Extension):
     )
     @commands.has_permissions(administrator=True)
     async def setworldchannel(self, ctx: commands.Context, 是否取消: discord.app_commands.Choice[int] = None):
-        self.initchannel()
-        channels = self.__class__.channels
-
         if 是否取消 is not None:
             取消 = False if 是否取消.value==1 else True
         else: 取消 = False
@@ -102,16 +139,13 @@ class WorldChat(Cog_Extension):
         channelID = ctx.channel.id
 
         if 取消:
-            if channelID not in channels['channels']: await ctx.send(await get_translate('send_world_chat_not_world_channel', ctx), ephemeral=True); return
-            channels['channels'].remove(channelID)
+            if not await self.storage.exists(channelID): await ctx.send(await get_translate('send_world_chat_not_world_channel', ctx), ephemeral=True); return
+            await self.storage.remove(channelID)
             await ctx.send(await get_translate('send_world_chat_cancelled', ctx))
         else:
-            if channelID in channels['channels']: await ctx.send(await get_translate('send_world_chat_already_set', ctx)); return
-            channels['channels'].append(channelID)
+            if await self.storage.exists(channelID): await ctx.send(await get_translate('send_world_chat_already_set', ctx)); return
+            await self.storage.add(channelID, ctx.guild.id if ctx.guild else None)
             await ctx.send(await get_translate('send_world_chat_set_success', ctx))
-
-        self.__class__.channels = channels
-        write_json(channels, path)
 
     @commands.hybrid_command(name=locale_str('report_bad_image'), description=locale_str('report_bad_image'))
     @app_commands.describe(author=locale_str('report_bad_image_author'), 舉報原因=locale_str('report_bad_image_reason'))
