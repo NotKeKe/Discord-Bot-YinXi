@@ -1,6 +1,6 @@
 [project]
 name = "yinxi-discord-bot"
-version = "0.4.0-beta.1"
+version = "0.4.0-beta.2"
 requires-python = ">=3.13.5,<3.14"
 
 dependencies = [
@@ -13,6 +13,7 @@ dependencies = [
     "discord.py>=2.6.4",
     "discord.py[voice]",
     "headpat-gif==0.2.1b4",
+    "httpx>=0.28.1",
     "markdown>=3.10",
     "motor>=3.7.1",
     "openai>=1.99.1",
