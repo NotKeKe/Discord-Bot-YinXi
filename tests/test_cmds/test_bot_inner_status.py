@@ -49,7 +49,7 @@ def mock_coll() -> Any:
 async def test_fetch_mongo_data(mock_coll: Any, monkeypatch: pytest.MonkeyPatch) -> None:
     from cmds.bot_inner_status import fetch_mongo_data
 
-    monkeypatch.setattr("cmds.bot_status.coll", mock_coll)
+    monkeypatch.setattr("cmds.bot_inner_status.coll", mock_coll)
 
     result = await fetch_mongo_data()
 

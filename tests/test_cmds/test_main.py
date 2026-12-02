@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import importlib
 import io
-import sqlite3
 import uuid
 from types import SimpleNamespace
 from typing import Any
@@ -177,55 +176,3 @@ async def test_add_admin_requires_owner(cog: Any, fake_bot: Any, ctx_factory: An
 
     ctx.send.assert_not_awaited()
     fake_bot.fetch_user.assert_not_awaited()
-
-
-def _create_lang_db(root: Any) -> None:
-    conn = sqlite3.connect(root / "data" / "user_lang.db")
-    conn.execute("CREATE TABLE users (user_id INTEGER PRIMARY KEY, lang TEXT)")
-    conn.commit()
-    conn.close()
-
-
-def _read_lang(root: Any, user_id: int) -> str | None:
-    conn = sqlite3.connect(root / "data" / "user_lang.db")
-    row = conn.execute("SELECT lang FROM users WHERE user_id = ?", (user_id,)).fetchone()
-    conn.close()
-    return row[0] if row else None
-
-
-@pytest.mark.asyncio
-async def test_lang_rejects_invalid_language(cog: Any, fake_bot: Any, ctx_factory: Any, tmp_cwd: Any) -> None:
-    _create_lang_db(tmp_cwd)
-    ctx = ctx_factory(author=make_user(31337))
-
-    await cog._lang.callback(cog, ctx, lang="fr-FR")
-
-    ctx.send.assert_awaited_once()
-    assert _read_lang(tmp_cwd, 31337) is None
-
-
-@pytest.mark.asyncio
-async def test_lang_stores_preference(cog: Any, fake_bot: Any, ctx_factory: Any, tmp_cwd: Any) -> None:
-    _create_lang_db(tmp_cwd)
-    ctx = ctx_factory(author=make_user(31337))
-
-    await cog._lang.callback(cog, ctx, lang="en-US")
-
-    assert _read_lang(tmp_cwd, 31337) == "en-US"
-    ctx.send.assert_awaited_once()
-    assert last_call(ctx.send).kwargs["ephemeral"] is True
-
-
-@pytest.mark.asyncio
-async def test_lang_detects_same_language(cog: Any, fake_bot: Any, ctx_factory: Any, tmp_cwd: Any) -> None:
-    _create_lang_db(tmp_cwd)
-    conn = sqlite3.connect(tmp_cwd / "data" / "user_lang.db")
-    conn.execute("INSERT INTO users (user_id, lang) VALUES (?, ?)", (31337, "en-US"))
-    conn.commit()
-    conn.close()
-    ctx = ctx_factory(author=make_user(31337))
-
-    await cog._lang.callback(cog, ctx, lang="en-US")
-
-    ctx.send.assert_awaited_once()
-    assert "en-US" in last_call(ctx.send).args[0]

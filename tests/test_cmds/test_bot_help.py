@@ -1,4 +1,4 @@
-"""`cmds/bot_info_help.py`：`/help` 的 Cog 與指令自動完成。"""
+"""`cmds/bot_help.py`：`/help` 的 Cog 與指令自動完成。"""
 
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ class _NamedCommand:
 
 @pytest.fixture
 def module() -> Any:
-    return importlib.import_module("cmds.bot_info_help")
+    return importlib.import_module("cmds.bot_help")
 
 
 @pytest.fixture

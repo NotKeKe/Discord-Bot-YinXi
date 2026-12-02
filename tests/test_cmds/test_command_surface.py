@@ -52,14 +52,14 @@ SURFACE: dict[str, dict[str, Any]] = {
         },
         "listeners": set(),
     },
-    "cmds.bot_info_help": {
-        "cog": "BotInfoAndHelp",
-        "commands": {"botinfo", "help"},
+    "cmds.bot_help": {
+        "cog": "BotHelp",
+        "commands": {"help"},
         "aliases": {"help": {"helping"}},
         "listeners": {"on_ready"},
     },
-    "cmds.bot_status": {
-        "cog": "Status",
+    "cmds.bot_inner_status": {
+        "cog": "InnerStatus",
         "commands": {"change_status_str"},
         "listeners": set(),
     },
@@ -83,11 +83,6 @@ SURFACE: dict[str, dict[str, Any]] = {
         "cog": "Giveaway2",
         "commands": {"giveaway"},
         "listeners": {"on_ready"},
-    },
-    "cmds.join_leave_guild": {
-        "cog": "OnJoinLeave",
-        "commands": {"join_leave_message", "delete_spam_messages"},
-        "listeners": {"on_guild_join", "on_member_join", "on_member_remove", "on_ready"},
     },
     "cmds.keep": {
         "cog": "Keep",
@@ -116,7 +111,6 @@ SURFACE: dict[str, dict[str, Any]] = {
             "avatar",
             "add_admin",
             "server_info",
-            "lang",
             "random_uuid",
             "petpet",
         },

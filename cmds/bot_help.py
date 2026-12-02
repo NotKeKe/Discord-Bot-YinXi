@@ -161,4 +161,4 @@ class BotHelp(Cog_Extension):
 
 
 async def setup(bot):
-    await bot.add_cog(BotInfoAndHelp(bot))
+    await bot.add_cog(BotHelp(bot))
