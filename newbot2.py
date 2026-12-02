@@ -119,7 +119,7 @@ async def on_message(message):
 class UpdateStatus(Cog_Extension):
     def __init__(self, bot: commands.Bot):
         super().__init__(bot)
-        from cmds.bot_status import handle_bot_status_string
+        from cmds.bot_inner_status import handle_bot_status_string
         self._handle_bot_activity_string = handle_bot_status_string
 
     async def cog_load(self):

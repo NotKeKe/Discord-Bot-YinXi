@@ -84,7 +84,7 @@ async def handle_bot_status_string(status: str, update_status_cog: commands.Cog,
         )
 
 
-class Status(commands.Cog):
+class InnerStatus(commands.Cog):
     def __init__(self, bot: commands.Bot):
         self.bot = bot
 

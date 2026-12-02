@@ -1,4 +1,4 @@
-"""`cmds/bot_status.py`：Mongo 資料整理與狀態字串切換。"""
+"""`cmds/bot_inner_status.py`：Mongo 資料整理與狀態字串切換。"""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ from unittest.mock import AsyncMock, MagicMock
 import pytest
 from discord.ext import commands
 
-from cmds.bot_status import find_top_3_command, handle_bot_status_string
+from cmds.bot_inner_status import find_top_3_command, handle_bot_status_string
 from tests.helpers import last_call
 
 
@@ -47,7 +47,7 @@ def mock_coll() -> Any:
 
 @pytest.mark.asyncio
 async def test_fetch_mongo_data(mock_coll: Any, monkeypatch: pytest.MonkeyPatch) -> None:
-    from cmds.bot_status import fetch_mongo_data
+    from cmds.bot_inner_status import fetch_mongo_data
 
     monkeypatch.setattr("cmds.bot_status.coll", mock_coll)
 
