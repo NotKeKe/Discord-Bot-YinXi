@@ -12,13 +12,9 @@
         "giveaway": "抽奖",
         "join_leave_message": "设定加入离开消息",
         "delete_spam_messages": "删除垃圾消息",
-        "owner_id": "管理员id",
         "ping": "延迟",
         "avatar": "头像",
-        "get_system_channel": "取得服务器预设频道",
         "server_info": "服务器信息",
-        "convert_timestamp": "转换时间戳",
-        "tw_high_school_score_calculator": "高中生总分计算器",
         "suggest": "建议",
         "report": "错误回报",
         "report_trace": "错误追踪",
@@ -61,7 +57,6 @@
         "video_generate": "影片生成",
         "bot_stats": "机器人统计数据",
         "random_uuid": "随机uuid生成器",
-        "image_to_base64": "图片转base64",
         "show_keep": "列出所有记事",
         "pjsk_new_song": "世界计画_新歌",
         "pjsk_search_song": "世界计画_搜寻歌曲",
@@ -87,13 +82,9 @@
         "delete_spam_messages": "删除特定使用者在特定时间内发送的消息",
         "keep": "让机器人在指定时间提醒你",
         "keep_frequency": "让机器人每隔一段时间提醒你",
-        "owner_id": "取得服务器拥有者的ID",
         "ping": "取得机器人延迟",
         "avatar": "取得使用者头像",
-        "get_system_channel": "取得此服务器的系统频道",
         "server_info": "显示此服务器的详细信息",
-        "convert_timestamp": "将Unix时间戳转换为可读的时间格式",
-        "tw_high_school_score_calculator": "计算台湾高中学科能力测验总分",
         "suggest": "向开发者发送建议",
         "report": "向开发者回报错误",
         "report_trace": "追踪你之前回报的错误",
@@ -136,7 +127,6 @@
         "cancel_chat_human": "取消此频道的 chat_human 对话设定",
         "bot_stats": "显示 Bot 的统计数据，包括但不限于启动时间、启动次数、指令呼叫次数...",
         "random_uuid": "生成一个随机的 UUID",
-        "image_to_base64": "将图片转为 base64",
         "show_keep": "列出你使用 /记事 所创建的所有记事",
         "pjsk_new_song": "世界计画(日服)的近三首新歌",
         "pjsk_search_song": "搜寻世界计画里面的歌曲，可以使用关键字、等级......等 进行搜寻",
@@ -175,9 +165,6 @@
         "keep_event": "要提醒的事项",
         "keep_frequency_event": "要提醒的事项",
         "avatar_member": "要取得头像的使用者 (可留空)",
-        "convert_timestamp_timestamp": "Unix 时间戳 (秒)",
-        "tw_high_school_score_calculator_image": "上传你的成绩单图片让AI辨识",
-        "tw_high_school_score_calculator_prompt": "你想让AI帮你什么 (仅在你有上传图片时，会使用此栏)",
         "play_query": "输入歌曲名称、YouTube 链接或播放清单",
         "add_query": "输入要新增的歌曲名称或 YouTube 链接",
         "loop_loop_type": "选择循环模式 (None: 无, single: 单曲, list: 清单)",
@@ -208,10 +195,6 @@
         "minecraft_server_status_edition": "选择服务器版本 (Java/Bedrock)",
         "sub_yt_url": "在此输入要订阅的 YouTuber 链接 (例如: https://www.youtube.com/@KeJC130)",
         "qrcode_scanner_image": "在此上传一个QRcode图片",
-        "set_ai_channel_model": "要设定的 AI 模型，预设为 qwen-3-32b",
-        "set_ai_channel_system_prompt": "要设定的系统提示词 (可选)",
-        "change_ai_channel_model_model": "要更换成的 AI 模型",
-        "change_ai_channel_system_prompt_system_prompt": "要更换成的系统提示词",
         "image_to_base64": "将图片转为 base64",
         "pjsk_search_song_name": "歌曲名称",
         "pjsk_search_song_level": "歌曲的等级 (可以是任意难度(如:master, append) 的等级)",
@@ -256,7 +239,6 @@
         "embed_qrcode_generator_1": [{
             "author": "QRcode生成器"
         }],
-        "select_bot_info_help_command_placeholder": "选择一个指令",
         "send_bot_info_help_command_no_description": "该指令没有描述",
         "send_bot_info_help_view_error": "此操作发生错误: 「{e}」，请回报给开发者。",
         "select_bot_info_help_cog_placeholder": "选择一个类别",
@@ -397,17 +379,11 @@
             ]
         }],
         "send_keep_remind": "{mention}, 你需要做 {event}",
-        "embed_owner_id": [{
-            "author": "管理员是谁?",
-            "title": "{owner_mention}",
-            "field": { "name": "Owner ID" }
-        }],
         "embed_ping": [{
             "title": "延迟",
             "description": "**{latency}** (ms)"
         }],
         "send_avatar_no_avatar": "使用者「{member_name}」没有头像",
-        "send_get_system_channel_no_system_channel": "此服务器没有预设频道",
         "send_server_info_not_in_guild": "你不在一个服务器当中",
         "embed_server_info": [{
             "title": "**{guild_name}** 服务器信息",
@@ -424,16 +400,6 @@
                 { "name": "📣 系统频道" }
             ]
         }],
-        "send_convert_timestamp_invalid_number": "请输入有效的数字",
-        "embed_tw_high_school_score_calculator": [{
-            "title": "总分计算器",
-            "fields": [
-                { "name": "加权总分" },
-                { "name": "未加权总分" },
-                { "name": "**AI 回应**" }
-            ]
-        }],
-        "send_tw_high_school_score_calculator_no_prompt": "请输入你要让AI做什么 (`prompt`)",
         "send_play_not_in_voice": "你好像不在语音频道里面？ 先加入一个吧",
         "send_play_no_query": "我没有接收到你的关键字欸... 记得输入 `query`",
         "send_play_error": "疑？ 好像出错了，要不换个 `query` 试试看？",
@@ -505,7 +471,6 @@
         "send_player_is_playing": "音汐正在播放中，不需要恢复喔:thinking:",
         "send_player_not_paused": "这里没有暂停中的音乐",
         "send_player_resumed_success": "已经帮你继续播放音乐囉~",
-        "send_player_playlist_empty": "播放列表为空，无法播放下一首",
         "send_player_finished_playlist": "我已经播完所有歌曲啦！ 我就离开囉",
         "send_player_lyrics_not_found": "没有搜寻结果，建议使用 `/lyrics {query} {artist}` 来搜寻歌词",
         "send_player_volume_adjusted": "已将音量调整为 `{volume}%`",
@@ -558,12 +523,6 @@
         }],
         "send_tictactoe_no_game": "请先使用 /tictactoe 指令开始一个新游戏。",
         "send_tictactoe_position_taken": "这个位置已经被占用了，请选择其他位置。",
-        "embed_world_chat": [{
-            "field": [{
-                "name": "**:speech_balloon: {author_name}: **",
-                "value": "使用者发送了 {count} 张图片"
-            }]
-        }],
         "choice_world_chat_cancel_no": "否",
         "choice_world_chat_cancel_yes": "是",
         "send_world_chat_not_world_channel": "此频道不是世界频道。",
@@ -594,17 +553,7 @@
         "send_sub_yt_invalid_url": "你输入了错误的链接欸:thinking: 要不重新试试看?",
         "send_sub_yt_cannot_found_ytb": "音汐用你给的链接后，获取不到这个人的频道名称欸:thinking: 要不换个ytb试试?",
         "send_sub_yt_successfully_save": "已成功开启对 `{ytb}` 的影片通知 !",
-        "send_sub_yt_cancel_no_url": "我在这个频道里面没有找到任何订阅的 YouTuber 欸，先使用 `/订阅youtube频道` 试试开启通知吧~",
-        "embed_sub_yt_cancel": [{
-            "title": "使用 `[! URL_HERE` 来取消订阅该 YouTuber",
-            "author": "取消某个 YouTuber 的通知",
-            "fields": [
-                { "name": "已开启通知的 YouTuber: " }
-            ]
-        }],
-        "send_sub_yt_successfully_delete": "已删除对 `{ytb}` 的影片通知",
         "send_sub_yt_new_video": "**{name}** 发布了新影片! \n{url}",
-        "send_sub_yt_cannot_delete": "无法删除 {url}，请使用 `/错误回报` 或者是于 [GitHub](https://github.com/NotKeKe/Discord-Bot-YinXi) 上提出此问题。",
         "embed_sub_yt_list": [{
             "author": "频道: {channelName} 所订阅的 YouTuber"
         }],
@@ -614,7 +563,6 @@
         }],
         "send_qrcode_scanner_no_qrcode_found": "找不到任何 QR Code 欸，换张图片试试吧w",
         "send_qrcode_scanner_error": "QR Code 扫描错误 (reason: {error})",
-        "send_qrcode_scanner_invalid_image": "你上传的东西不是图片欸，我只接收图片窝~",
         "send_on_msg_chat_human_error": "在处理 chat_human 对话时发生错误。",
         "send_on_msg_ai_channel_error": "在处理 AI 频道消息时发生错误。",
         "send_set_ai_channel_channel_exist": "此频道已经是 AI 频道。",
@@ -645,7 +593,6 @@
         "embed_chat": [{
             "title": "AI文字生成"
         }],
-        "button_chat_think": "思考过程",
         "embed_image_generate": [{
             "title": "AI图片生成",
             "fields": [
