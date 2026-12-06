@@ -20,7 +20,13 @@ logger = logging.getLogger(__name__)
 # db = db_client['aichannel_chat_history']
 db_key = 'aichannel_chat_history'
 
-async def to_history(channel: discord.TextChannel, limit: int = 10):
+async def to_history(
+    channel: discord.TextChannel | discord.VoiceChannel | discord.StageChannel |
+            discord.Thread | discord.DMChannel | discord.channel.PartialMessageable | 
+            discord.GroupChannel
+    ,
+    limit: int = 10
+):
     histories = []
     messages = [m async for m in channel.history(limit=limit)]
     messages.reverse()

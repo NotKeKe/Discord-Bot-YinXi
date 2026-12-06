@@ -27,7 +27,7 @@ class CountingStorage:
     def __init__(self, collection: AsyncIOMotorCollection = mongo_db_client[db_key]['channels']):
         self.collection = collection
 
-    async def get(self, channelID: str) -> Optional[dict]:
+    async def get(self, channelID: str) -> Optional[dict[str, int]]:
         doc = await self.collection.find_one({'_id': int(channelID)})
         if doc is None: return None
         return {
@@ -65,8 +65,8 @@ class Counting(Cog_Extension):
         channel_data = await self.storage.get(channelID)
         if channel_data is None: return
 
-        preUserID = channel_data.get('user')
-        count = channel_data.get('count')
+        preUserID = channel_data['user']
+        count = channel_data['count']
         eb = None
         userID = message.author.id
 
