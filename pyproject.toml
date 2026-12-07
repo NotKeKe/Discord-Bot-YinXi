@@ -13,7 +13,7 @@ dependencies = [
     "discord.py>=2.6.4",
     "discord.py[voice]",
     "headpat-gif==0.2.1b4",
-    "httpx>=0.28.1",
+    "httpx>=0.29.0",
     "markdown>=3.10",
     "motor>=3.7.1",
     "openai>=1.99.1",
@@ -30,7 +30,7 @@ dependencies = [
     "scrapetube[async]",
     "selenium>=4.38.0",
     "tenacity==9.0.0",
-    "websockets>=17.3",
+    "websockets>=17.4",
     "yt-dlp",
     "zai-sdk>=0.0.3.4",
 ]
