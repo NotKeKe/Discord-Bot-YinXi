@@ -160,59 +160,71 @@ class InnerStatus(commands.Cog):
     async def update_bot_status(self):
         await self.bot.wait_until_ready()
 
-        # pre fetch data
-        mongo_data = await fetch_mongo_data()
+        try:
+            # pre fetch data
+            mongo_data = await fetch_mongo_data()
 
-        # system
-        system = {
-            "python_version": platform.python_version(),
-            "discord_py_version": discord.__version__,
-            "uptime": round(time.time() - START_TIME, 2),
-            "current_time": datetime.now(timezone.utc).astimezone().isoformat(),
-        }
+            # system
+            system = {
+                "python_version": platform.python_version(),
+                "discord_py_version": discord.__version__,
+                "uptime": round(time.time() - START_TIME, 2),
+                "current_time": datetime.now(timezone.utc).astimezone().isoformat(),
+            }
 
-        # bot
-        bot = {
-            "guild_count": len(self.bot.guilds),
-            "user_count": len(mongo_data["command_called_by_user"]["data"]),
-            "voice_connections": len(self.bot.voice_clients),
-            "latency_ms": round(self.bot.latency * 1000, 2),
-        }
+            # bot
+            command_called_by_user = mongo_data.get("command_called_by_user") or {}
+            command_called_by_user_data = command_called_by_user.get("data") or {}
+            bot = {
+                "guild_count": len(self.bot.guilds),
+                "user_count": len(command_called_by_user_data),
+                "voice_connections": len(self.bot.voice_clients),
+                "latency_ms": round(self.bot.latency * 1000, 2),
+            }
 
-        # command
-        command_called_times_data = mongo_data["command_called_times"]["data"]
-        top_3_command = find_top_3_command(command_called_times_data)
-        total_times: int = mongo_data["command_called_times"]["total_times"]
-        command = {
-            "top_3_command": orjson.dumps(top_3_command).decode("utf-8"),
-            "command_called_total_times": total_times,
-            "command_record_from": datetime.fromtimestamp(
-                mongo_data["top_status"]["data"]["start_time"]
-            )
-            .astimezone(timezone(timedelta(hours=8)))
-            .isoformat(),
-        }
+            # command
+            command_called_times = mongo_data.get("command_called_times") or {}
+            command_called_times_data = command_called_times.get("data") or {}
+            top_3_command = find_top_3_command(command_called_times_data)
+            total_times: int = command_called_times.get("total_times") or 0
+            top_status = mongo_data.get("top_status") or {}
+            top_status_data = top_status.get("data") or {}
+            start_time = top_status_data.get("start_time")
+            command = {
+                "top_3_command": orjson.dumps(top_3_command).decode("utf-8"),
+                "command_called_total_times": total_times,
+                "command_record_from": (
+                    datetime.fromtimestamp(start_time)
+                    .astimezone(timezone(timedelta(hours=8)))
+                    .isoformat()
+                    if start_time is not None
+                    else ""
+                ),
+            }
 
-        # status str
-        status_str_data: dict = mongo_data.get("status_string", {})
-        status_str_inner: dict = status_str_data.get("data", {})
+            # status str
+            status_str_data: dict = mongo_data.get("status_string") or {}
+            status_str_inner: dict = status_str_data.get("data") or {}
 
-        status_str = {
-            "api": status_str_inner.get("api", "Unknown"),
-            "bot": status_str_inner.get("bot", "Unknown"),
-            "status_str_last_update": status_str_data.get(
-                "last_update", "Unknown"
-            ),  # isoformat utc+8
-        }
+            status_str = {
+                "api": status_str_inner.get("api") or "Unknown",
+                "bot": status_str_inner.get("bot") or "Unknown",
+                "status_str_last_update": (
+                    status_str_data.get("last_update") or "Unknown"
+                ),  # isoformat utc+8
+            }
 
-        # 整合進 status
-        status = {}
-        status.update(system)
-        status.update(bot)
-        status.update(command)
-        status.update(status_str)
+            # 整合進 status
+            status = {}
+            status.update(system)
+            status.update(bot)
+            status.update(command)
+            status.update(status_str)
 
-        await redis_client.hset("bot_status", mapping=status)  # type: ignore
+            await redis_client.hset("bot_status", mapping=status)  # type: ignore
+        except (TypeError, KeyError) as e:
+            logger.error(f"Error in update_bot_status: {e}")
+            return
 
 
 async def setup(bot: commands.Bot):
