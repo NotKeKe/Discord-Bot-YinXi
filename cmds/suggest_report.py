@@ -48,7 +48,10 @@ class SuggestReport(commands.Cog):
     @commands.Cog.listener()
     async def on_ready(self):
         if CHANNEL_ID is not None and self.CHANNEL is None:
-            self.CHANNEL = await self.bot.fetch_channel(CHANNEL_ID)
+            try:
+                self.CHANNEL = await self.bot.fetch_channel(CHANNEL_ID)
+            except Exception as e:
+                logger.error(f"Cannot fetch channel with ID {CHANNEL_ID}. Suggest report will not work: {e}")
 
     @commands.hybrid_command(name=locale_str('suggest'), description=locale_str('suggest'))
     @app_commands.describe(text=locale_str('suggest_text'))
