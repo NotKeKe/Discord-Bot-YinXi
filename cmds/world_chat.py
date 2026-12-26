@@ -167,5 +167,5 @@ class WorldChat(Cog_Extension):
         await ctx.send((await get_translate('send_report_bad_image_success', ctx)).format(author=author))
 
 
-async def setup(bot):
-    await bot.add_cog(WorldChat(bot))
+# async def setup(bot):
+#     await bot.add_cog(WorldChat(bot))
