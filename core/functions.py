@@ -201,9 +201,13 @@ def is_KeJC(userID: int):
 settings = read_json('setting.json')
 if not settings: print('Please add `setting.json` to current path.')
 
-try: admins: List[int] = read_json('./cmds/data.json/admins.json')['admins']
-except TypeError: print('Cannot fetch ./cmds/data.json/admins.json')
-except: traceback.print_exc()
+admins = []
+try: 
+    admins: List[int] = read_json('./cmds/data.json/admins.json')['admins']
+except TypeError: 
+    print('Cannot fetch ./cmds/data.json/admins.json')
+except: 
+    traceback.print_exc()
 
 if settings:
     testing_guildID: int = settings['testing_guildID']
@@ -218,7 +222,7 @@ else:
     AI_IP: str = '127.0.0.1'
     BASE_OLLAMA_URL: str = f'http://{OLLAMA_IP}:11434'
 
-MONGO_URL = f"mongodb://{MONGO_USER}:{MONGO_PASSWORD}@{DEVICE_IP}:27020/"
+MONGO_URL = f"mongodb://{MONGO_USER}:{MONGO_PASSWORD}@mongodb:27017/"
 mongo_db_client = AsyncIOMotorClient(MONGO_URL, maxPoolSize=10, minPoolSize=3)
 
 def is_testing_guild():
