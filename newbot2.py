@@ -62,11 +62,17 @@ async def setup_hook():
     try:
         translator = i18n()
         await bot.tree.set_translator(translator)
-        synced_bot_guild = await bot.tree.sync(guild=discord.Object(id=testing_guildID))
+
+        synced_bot_guild = []
+        try:
+            synced_bot_guild = await bot.tree.sync(guild=discord.Object(id=testing_guildID))
+        except Exception as e:
+            print(f"出錯 when synced guild: {e}")
+
         synced_bot = await bot.tree.sync()
         print(f'Synced {len(synced_bot + synced_bot_guild)} commands.')
     except Exception as e:
-        print("出錯 when synced: ", e)
+        print(f"出錯 when synced: {e}")
 
     # user = await bot.fetch_user(KeJC_ID)
     # await user.send("我上線了")
@@ -122,6 +128,8 @@ class UpdateStatus(Cog_Extension):
         from cmds.bot_inner_status import handle_bot_status_string
         self._handle_bot_activity_string = handle_bot_status_string
 
+        self.logger = logging.getLogger('UpdateStatus')
+
     async def cog_load(self):
         print('已載入「UpdateStatus」')
         self.update_status.start()
@@ -163,7 +171,8 @@ class UpdateStatus(Cog_Extension):
     @tasks.loop(minutes=1)
     async def update_status(self):
         channel = self.bot.get_channel(int(jdata['status_channel']['channel_ID']))
-        if not channel: return root_logger.error(f'Cannot find channel ({channel=}): ', exc_info=True)
+        if not channel: 
+            return self.logger.error(f'Cannot find channel ({channel=}): ', exc_info=True)
 
         try:
             message = await channel.fetch_message(int(jdata['status_channel']['message_ID']))       
@@ -174,11 +183,11 @@ class UpdateStatus(Cog_Extension):
 
             await message.edit(content=None, embed=embed)
         except discord_HTTPException as e:
-            root_logger.warning(f'Cannot update status with {e.status} http status code, passed')
+            self.logger.warning(f'Cannot update status with {e.status} http status code, passed')
         except ClientConnectorDNSError as e:
-            root_logger.warning(f'Cannot update status with aiohttp, DNS error: {e.strerror}')
+            self.logger.warning(f'Cannot update status with aiohttp, DNS error: {e.strerror}')
         except Exception as e:
-            root_logger.error(f'Cannot update status: {e}', exc_info=True)
+            self.logger.error(f'Cannot update status: {e}', exc_info=True)
 
     @tasks.loop(hours=1)
     async def change_activity(self):
@@ -195,7 +204,7 @@ class UpdateStatus(Cog_Extension):
             activity = await ActivitySelector.activity_select()
             await self.bot.change_presence(activity=activity)
         except Exception as e:
-            print(f'無法更新狀態，原因: {e}')
+            self.logger.error(f'無法更新狀態，原因: {e}')
 
     @change_activity.before_loop
     async def change_activity_before_loop(self):
