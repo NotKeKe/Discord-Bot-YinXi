@@ -67,7 +67,9 @@
         "delete_custom_list": "delete_custom_list",
         "show_custom_list": "show_custom_list",
         "change_status_str": "change_status",
-        "petpet": "petpet"
+        "petpet": "petpet",
+        "mc_uuid": "mc_uuid",
+        "mayor": "mayor"
     },
     "description": {
         "translate": "Translate some text",
@@ -138,7 +140,9 @@
         "show_custom_list": "Show all songs in a single custom playlist",
         "change_status_str": "Change the status string shown on the status page (owner only)",
         "petpet": "Turn an image into a petpet GIF",
-        "tictactoe_description": "Play tic-tac-toe with everyone in this channel"
+        "tictactoe_description": "Play tic-tac-toe with everyone in this channel",
+        "mc_uuid": "Get a player's UUID",
+        "mayor": "Get the current SkyBlock mayor"
     },
     "params_desc": {
         "keep_time": "Enter when you want YinXi to remind you, AI will be used to determine the time",
@@ -200,7 +204,8 @@
         "pjsk_search_song_num": "Search results count (default 5); set to 1 for detailed song info",
         "pjsk_search_song_combo": "Song Combo (Note) Count",
         "add_custom_list_list_name": "To create a new playlist, simply enter the desired playlist name.",
-        "lang_lang": "Language to use"
+        "lang_lang": "Language to use",
+        "mc_uuid_username": "Enter the player's username (ID)"
     },
     "components": {
         "yin_xi": "YinXi",
@@ -656,6 +661,10 @@
                 "name": "**:speech_balloon: {author_name}: **",
                 "value": "User sent {count} image(s)"
             }]
+        }],
+        "embed_skyblock_mayor": [{
+            "author": "Current SkyBlock Mayor and Minister",
+            "footer": "API updated at {lastUpdated}"
         }]
     }
 }

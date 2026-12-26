@@ -67,7 +67,9 @@
         "delete_custom_list": "删除自订播放清单",
         "show_custom_list": "列出自订播放清单的歌曲",
         "change_status_str": "更改状态",
-        "petpet": "摸头"
+        "petpet": "摸头",
+        "mc_uuid": "mc_uuid",
+        "mayor": "市长"
     },
     "description": {
         "translate": "翻译一些文字",
@@ -138,7 +140,9 @@
         "show_custom_list": "显示单个自订播放清单内的全部歌曲",
         "change_status_str": "更改机器人在状态页显示的状态字符串（仅拥有者）",
         "petpet": "把图片做成摸头 GIF",
-        "tictactoe_description": "在这个频道跟大家玩井字棋"
+        "tictactoe_description": "在这个频道跟大家玩井字棋",
+        "mc_uuid": "获取玩家的uuid",
+        "mayor": "获取当前skyblock的市长"
     },
     "params_desc": {
         "keep_time": "输入你要音汐什么时候提醒，会用AI判断时间",
@@ -201,7 +205,8 @@
         "pjsk_search_song_num": "搜寻结果的数量 (预设为5) | 如果设定为1的话，可以该歌曲更详细的资讯。",
         "pjsk_search_song_combo": "歌曲的 combo (连击) 数",
         "add_custom_list_list_name": "若要建立新的播放清单，请直接输入你想要的清单名称",
-        "lang_lang": "要使用的语言"
+        "lang_lang": "要使用的语言",
+        "mc_uuid_username": "输入使用者名称(ID)"
     },
     "components": {
         "yin_xi": "音汐",
@@ -657,6 +662,10 @@
                 "name": "**:speech_balloon: {author_name}: **",
                 "value": "使用者发送了 {count} 张图片"
             }]
+        }],
+        "embed_skyblock_mayor": [{
+            "author": "取得现在的skyblock市长 以及副市长",
+            "footer": "API 更新时间{lastUpdated}"
         }]
 
     }

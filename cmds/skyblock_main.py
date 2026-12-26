@@ -1,6 +1,7 @@
 import discord
 from discord.ext import commands, tasks
 from core.classes import Cog_Extension
+from core.translator import locale_str, get_translate, load_translated
 import os
 import json
 from datetime import datetime
@@ -28,15 +29,15 @@ class skyblock_main(Cog_Extension):
     async def cog_unload(self):
         await sb.close()
 
-    @commands.hybrid_command(name="mc_uuid", description="取得玩家的uuid")
-    @discord.app_commands.describe(username="輸入使用者名稱(ID)")
+    @commands.hybrid_command(name=locale_str('mc_uuid'), description=locale_str('mc_uuid'))
+    @discord.app_commands.describe(username=locale_str('mc_uuid_username'))
     async def uuid(self, ctx, username: str):
         try:
             await ctx.send(await sb.get_uuid(player_name=username))
         except Exception as exception:
             await ctx.invoke(self.bot.get_command('errorresponse'), 檔案名稱=__name__, 指令名稱=ctx.command.name, exception=exception, user_send=False)
 
-    @commands.hybrid_command(name="mayor", description="取得當前skyblock的市長")
+    @commands.hybrid_command(name=locale_str('mayor'), description=locale_str('mayor'))
     async def get_mayor(self, ctx):
         try:
             mayor, minister, lastUpdated = await sb.get_mayor()
@@ -55,12 +56,18 @@ class skyblock_main(Cog_Extension):
             if minister is not None:
                 cleaned_minister_perks_info = remove_color_codes(minister_perk_info)
 
+            '''i18n'''
+            eb_data = load_translated(await get_translate('embed_skyblock_mayor', ctx))[0]
+            author = eb_data.get('author')
+            footer = eb_data.get('footer').format(lastUpdated=lastUpdated)
+            ''''''
+
             embed=discord.Embed(title=mayor, description=output, color=discord.Color.blue(), timestamp=datetime.now())
-            embed.set_author(name="取得現在的skyblock市長 以及副市長", url=None)
+            embed.set_author(name=author, url=None)
             # embed.set_thumbnail(url=f'https://mc-heads.net/avatar/{username}')
             if minister is not None:
                 embed.add_field(name=minister, value=f'{minister_info}\n- {cleaned_minister_perks_info}', inline=False)
-            embed.set_footer(text=f"API 更新時間{lastUpdated}")
+            embed.set_footer(text=footer)
             await ctx.send(embed=embed)
         except Exception as exception:
             traceback.print_exc()

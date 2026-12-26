@@ -92,16 +92,7 @@ SURFACE: dict[str, dict[str, Any]] = {
     },
     "cmds.load": {
         "cog": "Load",
-        "commands": {
-            "reload",
-            "全部重載",
-            "重載sync",
-            "reload_all",
-            "restart",
-            "清除日誌",
-            "系統指令",
-            "del_msg",
-        },
+        "commands": {"reload", "restart"},
         "listeners": {"on_ready"},
     },
     "cmds.main": {
@@ -129,7 +120,7 @@ SURFACE: dict[str, dict[str, Any]] = {
     },
     "cmds.skyblock_main": {
         "cog": "skyblock_main",
-        "commands": {"uuid", "mayor"},
+        "commands": {"mc_uuid", "mayor"},
         "listeners": {"on_ready"},
     },
     "cmds.sub_yt": {
