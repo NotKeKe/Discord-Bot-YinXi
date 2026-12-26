@@ -28,7 +28,7 @@ class skyblock_main(Cog_Extension):
     async def cog_unload(self):
         await sb.close()
 
-    @commands.hybrid_command(name="uuid", description="取得玩家的uuid")
+    @commands.hybrid_command(name="mc_uuid", description="取得玩家的uuid")
     @discord.app_commands.describe(username="輸入使用者名稱(ID)")
     async def uuid(self, ctx, username: str):
         try:
