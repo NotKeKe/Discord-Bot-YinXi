@@ -37,6 +37,7 @@ class ActivitySelector:
 
     @classmethod
     async def activity_select(cls, status: Optional[int] = None) -> Optional[discord.Activity | discord.Game]:
+        await cls.init()
         curr_time = current_time()
         status = random.randint(1, 3) if not status else status
 
