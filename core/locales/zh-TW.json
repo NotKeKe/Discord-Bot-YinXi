@@ -19,8 +19,6 @@
         "report": "錯誤回報",
         "report_trace": "錯誤追蹤",
         "tictactoe": "圈圈叉叉",
-        "world_chat": "世界頻道",
-        "report_bad_image": "不良圖片檢舉",
         "play": "播放音樂",
         "add": "新增歌曲",
         "skip": "跳過目前歌曲",
@@ -91,8 +89,6 @@
         "report": "向開發者回報錯誤",
         "report_trace": "追蹤你之前回報的錯誤",
         "tictactoe": "開始一場圈圈叉叉遊戲",
-        "world_chat": "將目前頻道設定為世界頻道",
-        "report_bad_image": "檢舉在世界頻道發送不良圖片的使用者",
         "play": "播放音樂",
         "add": "新增歌曲至播放清單 (Current Queue)",
         "skip": "跳過目前歌曲",
@@ -179,9 +175,6 @@
         "volume_volume": "設定音量 (0-200)，或使用按鈕微調",
         "suggest_text": "你的建議內容",
         "report_text": "你遇到的錯誤資訊。請詳細描述你遇到的錯誤，包括時間，在何種狀況下發生......",
-        "world_chat_cancel": "是否要取消世界頻道設定",
-        "report_bad_image_author": "發送不良圖片的使用者名稱",
-        "report_bad_image_reason": "你檢舉的原因",
         "unsplash_image_query": "要搜尋的圖片關鍵字 (留空則隨機)",
         "unsplash_image_num": "要獲取的圖片數量 (僅在輸入關鍵字時有效)",
         "get_gifs_query": "要搜尋的 GIF 關鍵字 (留空則隨機)",
@@ -278,7 +271,7 @@
                 },
                 {
                     "name": "**👥 伺服器功能**",
-                    "value": "> `/伺服器資訊` —— 快速取得這個**伺服器 的 重要資訊**\n> `/世界頻道` —— 與其他設定該功能的使用者 **跨伺服器** 交流\n> `/數數頻道` —— 與伺服器成員玩 **數字接力**\n> `/取得伺服器預設頻道` —— 如名\n> `/avatar` —— 趁別人不注意的時候拿走別人的 **頭像** w"
+                    "value": "> `/伺服器資訊` —— 快速取得這個**伺服器 的 重要資訊**\n> `/數數頻道` —— 與伺服器成員玩 **數字接力**\n> `/取得伺服器預設頻道` —— 如名\n> `/avatar` —— 趁別人不注意的時候拿走別人的 **頭像** w"
                 },
                 {
                     "name": "**🎶 音樂功能**",
@@ -528,14 +521,6 @@
         }],
         "send_tictactoe_no_game": "請先使用 /tictactoe 指令開始一個新遊戲。",
         "send_tictactoe_position_taken": "這個位置已經被佔用了，請選擇其他位置。",
-        "choice_world_chat_cancel_no": "否",
-        "choice_world_chat_cancel_yes": "是",
-        "send_world_chat_not_world_channel": "此頻道不是世界頻道。",
-        "send_world_chat_cancelled": "已取消世界頻道設定。",
-        "send_world_chat_already_set": "此頻道已經是世界頻道了。",
-        "send_world_chat_set_success": "已將此頻道設定為世界頻道。",
-        "send_report_bad_image_log": "{guild_name} | {reporter_name} 於 {now} 舉報了\nauthor={author}\nreason={reason}\n舉報人ID: {reporter_id}",
-        "send_report_bad_image_success": "已成功向開發者舉報 {author}。",
         "send_unsplash_no_results": "沒有查到任何結果",
         "send_gif_too_many": "請輸入小於 50 的數字",
         "send_mc_status_invalid_edition": "請輸入有效的版本 (`java` 或 `bedrock`)",
@@ -661,12 +646,6 @@
         "qrcode_scanner_invalid_image": "上傳的檔案不是圖片，請上傳 PNG 或 JPEG 圖片。",
         "send_petpet_no_image": "請附上一張圖片，我才能做成摸頭 GIF。",
         "send_report_trace_not_exist": "找不到這個 UUID 的回報，請再確認一次。",
-        "send_world_chat": [{
-            "field": [{
-                "name": "**:speech_balloon: {author_name}: **",
-                "value": "使用者傳送了 {count} 張圖片"
-            }]
-        }],
         "embed_skyblock_mayor": [{
             "author": "取得現在的skyblock市長 以及副市長",
             "footer": "API 更新時間{lastUpdated}"

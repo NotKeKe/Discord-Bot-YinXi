@@ -19,8 +19,6 @@
         "report": "错误回报",
         "report_trace": "错误追踪",
         "tictactoe": "圈圈叉叉",
-        "world_chat": "世界频道",
-        "report_bad_image": "不良图片检举",
         "play": "播放音乐",
         "add": "新增歌曲至播放清单",
         "skip": "跳过目前歌曲",
@@ -91,8 +89,6 @@
         "report": "向开发者回报错误",
         "report_trace": "追踪你之前回报的错误",
         "tictactoe": "开始一场圈圈叉叉游戏",
-        "world_chat": "将目前频道设定为世界频道",
-        "report_bad_image": "检举在世界频道发送不良图片的使用者",
         "play": "播放音乐",
         "add": "新增歌曲至播放清单",
         "skip": "跳过目前歌曲",
@@ -179,9 +175,6 @@
         "volume_volume": "设定音量 (0-200)，或使用按钮微调",
         "suggest_text": "你的建议内容",
         "report_text": "你遇到的错误信息。请详细描述你遇到的错误，包括时间，在何种状况下发生......",
-        "world_chat_cancel": "是否要取消世界频道设定",
-        "report_bad_image_author": "发送不良图片的使用者名称",
-        "report_bad_image_reason": "你检举的原因",
         "unsplash_image_query": "要搜寻的图片关键字 (留空则随机)",
         "unsplash_image_num": "要获取的图片数量 (仅在输入关键字时有效)",
         "get_gifs_query": "要搜寻的 GIF 关键字 (留空则随机)",
@@ -279,7 +272,7 @@
                 },
                 {
                     "name": "**👥 服务器功能**",
-                    "value": "> `/服务器资讯` —— 快速取得这个**服务器 的 重要资讯**\n> `/世界频道` —— 与其他设定该功能的使用者 **跨服务器** 交流\n> `/数数频道` —— 与服务器成员玩 **数字接力**\n> `/取得服务器预设频道` —— 如名\n> `/avatar` —— 趁别人不注意的时候拿走别人的 **头像** w"
+                    "value": "> `/服务器资讯` —— 快速取得这个**服务器 的 重要资讯**\n> `/数数频道` —— 与服务器成员玩 **数字接力**\n> `/取得服务器预设频道` —— 如名\n> `/avatar` —— 趁别人不注意的时候拿走别人的 **头像** w"
                 },
                 {
                     "name": "**🎶 音乐功能**",
@@ -528,14 +521,6 @@
         }],
         "send_tictactoe_no_game": "请先使用 /tictactoe 指令开始一个新游戏。",
         "send_tictactoe_position_taken": "这个位置已经被占用了，请选择其他位置。",
-        "choice_world_chat_cancel_no": "否",
-        "choice_world_chat_cancel_yes": "是",
-        "send_world_chat_not_world_channel": "此频道不是世界频道。",
-        "send_world_chat_cancelled": "已取消世界频道设定。",
-        "send_world_chat_already_set": "此频道已经是世界频道了。",
-        "send_world_chat_set_success": "已将此频道设定为世界频道。",
-        "send_report_bad_image_log": "{guild_name} | {reporter_name} 于 {now} 举报了\nauthor={author}\nreason={reason}\n举报人ID: {reporter_id}",
-        "send_report_bad_image_success": "已成功向开发者举报 {author}。",
         "send_unsplash_no_results": "没有查到任何结果",
         "send_gif_too_many": "请输入小于 50 的数字",
         "send_mc_status_invalid_edition": "请输入有效的版本 (`java` 或 `bedrock`)",
@@ -661,12 +646,6 @@
         "qrcode_scanner_invalid_image": "上传的文件不是图片，请上传 PNG 或 JPEG 图片。",
         "send_petpet_no_image": "请附上一张图片，我才能做成摸头 GIF。",
         "send_report_trace_not_exist": "找不到这个 UUID 的报告，请再确认一次。",
-        "send_world_chat": [{
-            "field": [{
-                "name": "**:speech_balloon: {author_name}: **",
-                "value": "使用者发送了 {count} 张图片"
-            }]
-        }],
         "embed_skyblock_mayor": [{
             "author": "取得现在的skyblock市长 以及副市长",
             "footer": "API 更新时间{lastUpdated}"

@@ -158,7 +158,6 @@ GENIUS_ACCESS_TOKEN = ... # `/歌詞搜尋` 的 apiKEY
     *   `skyblock_bazaar_item_tracker.json`
     *   `skyblock_events_channels.json`
     *   `weather_messages.json`
-    *   `world_channels.json`
     *   `youtube_update_channels.json`
 
 </details>

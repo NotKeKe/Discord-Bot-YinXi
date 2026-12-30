@@ -151,11 +151,6 @@ SURFACE: dict[str, dict[str, Any]] = {
             "on_ready",
         },
     },
-    "cmds.world_chat": {
-        "cog": "WorldChat",
-        "commands": {"world_chat", "report_bad_image"},
-        "listeners": {"on_message", "on_ready"},
-    },
 }
 
 

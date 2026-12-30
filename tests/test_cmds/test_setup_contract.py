@@ -40,7 +40,6 @@ SETUP_MODULES: dict[str, str] = {
     "cmds.suggest_report": "SuggestReport",
     "cmds.tic_tac_toe": "TicTacToe",
     "cmds.total_stats": "BotStats",
-    "cmds.world_chat": "WorldChat",
 }
 
 # 這些模組在 import 時會讀 `setting.json`，缺少時直接 skip。

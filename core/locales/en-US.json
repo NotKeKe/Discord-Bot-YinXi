@@ -19,8 +19,6 @@
         "report": "report",
         "report_trace": "report_trace",
         "tictactoe": "tictactoe",
-        "world_chat": "world_chat",
-        "report_bad_image": "report_bad_image",
         "play": "play",
         "add": "add",
         "skip": "skip",
@@ -91,8 +89,6 @@
         "report": "Report a bug to the developer",
         "report_trace": "Track a bug you previously reported",
         "tictactoe": "Start a game of Tic-Tac-Toe",
-        "world_chat": "Set the current channel as a world chat channel",
-        "report_bad_image": "Report a user who sent an inappropriate image in the world chat",
         "play": "Play music",
         "add": "Add a song to the playlist",
         "skip": "Skip the current song",
@@ -179,9 +175,6 @@
         "volume_volume": "Set the volume (0-200), or use the buttons to fine-tune",
         "suggest_text": "Your suggestion",
         "report_text": "The error you encountered. Include time and how it happened.",
-        "world_chat_cancel": "Whether to cancel the world chat setting",
-        "report_bad_image_author": "The username of the user who sent the inappropriate image",
-        "report_bad_image_reason": "The reason for your report",
         "unsplash_image_query": "Image keyword to search for (random if left blank)",
         "unsplash_image_num": "Number of images to retrieve (only effective when a keyword is entered)",
         "get_gifs_query": "GIF keyword to search for (random if left blank)",
@@ -278,7 +271,7 @@
                 },
                 {
                     "name": "**👥 Server Features**",
-                    "value": "> `/server_info` - Quickly get important information about this server\n> `/world_chat` - Communicate with other users who have this feature enabled across servers\n> `/counting_channel` - Play a number relay game with server members\n> `/get_system_channel` - As the name suggests\n> `/avatar` - Take someone's avatar when they're not looking w"
+                    "value": "> `/server_info` - Quickly get important information about this server\n> `/counting_channel` - Play a number relay game with server members\n> `/get_system_channel` - As the name suggests\n> `/avatar` - Take someone's avatar when they're not looking w"
                 },
                 {
                     "name": "**🎶 Music Features**",
@@ -527,14 +520,6 @@
         }],
         "send_tictactoe_no_game": "Please start a new game using the /tictactoe command first.",
         "send_tictactoe_position_taken": "This position is already taken, please choose another position.",
-        "choice_world_chat_cancel_no": "No",
-        "choice_world_chat_cancel_yes": "Yes",
-        "send_world_chat_not_world_channel": "This channel is not a world chat channel.",
-        "send_world_chat_cancelled": "World chat setting has been cancelled.",
-        "send_world_chat_already_set": "This channel is already a world chat channel.",
-        "send_world_chat_set_success": "This channel has been set as a world chat channel.",
-        "send_report_bad_image_log": "{guild_name} | {reporter_name} reported at {now}\nauthor={author}\nreason={reason}\nreporter ID: {reporter_id}",
-        "send_report_bad_image_success": "Successfully reported {author} to the developer.",
         "send_unsplash_no_results": "No results found",
         "send_gif_too_many": "Please enter a number less than 50",
         "send_mc_status_invalid_edition": "Please enter a valid edition (`java` or `bedrock`)",
@@ -660,12 +645,6 @@
         "qrcode_scanner_invalid_image": "The uploaded file is not an image. Please upload a PNG or JPEG image.",
         "send_petpet_no_image": "Please attach an image so I can make a petpet GIF.",
         "send_report_trace_not_exist": "No report found for that UUID. Please check it again.",
-        "send_world_chat": [{
-            "field": [{
-                "name": "**:speech_balloon: {author_name}: **",
-                "value": "User sent {count} image(s)"
-            }]
-        }],
         "embed_skyblock_mayor": [{
             "author": "Current SkyBlock Mayor and Minister",
             "footer": "API updated at {lastUpdated}"
