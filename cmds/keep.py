@@ -36,6 +36,32 @@ PROVIDER = 'zhipu'
 MODEL = 'glm-4.5-flash'
 OPENAI_CLIENT = AsyncOpenAI(api_key=base_url_options[PROVIDER]['api_key'], base_url=base_url_options[PROVIDER]['base_url'])
 
+
+async def create_keep(inter: Interaction, event: str, keep_time: datetime | str, *, freq_str: str | None = None, freq_int: int | None = None) -> str | None:
+    '''替使用者建立 keep，成功時回傳它的 uuid。'''
+    return await _KeepUtils.create(DB[str(inter.user.id)], inter, event, keep_time, freq_str, freq_int)
+
+
+async def _cancel_keep(collection, uuid: str, channelID: int) -> dict | None:
+    '''刪除指定的 keep，並取消它已排程的提醒。'''
+    doc = await collection.find_one_and_delete({
+        'uuid': uuid,
+        'channelID': channelID
+    })
+    if doc is None:
+        return None
+
+    task = reminder_tasks.pop(uuid, None)
+    if task:
+        task.cancel()
+    return doc
+
+
+async def cancel_keep(inter: Interaction, uuid: str, channelID: int) -> bool:
+    '''依 uuid 取消使用者的 keep，成功時回傳 True。'''
+    return await _cancel_keep(DB[str(inter.user.id)], uuid, channelID) is not None
+
+
 class _KeepUtils:
     @staticmethod
     async def call_ai(messages: list[dict[str, str]], tools: list[dict]) -> ChatCompletionMessageToolCall:
@@ -50,39 +76,42 @@ class _KeepUtils:
         return response.choices[0].message.tool_calls[0]
 
     @staticmethod
-    async def create(collection, inter, event, raw_time, freq_str=None, freq_int=None):
+    async def create(collection, inter, event, raw_time: datetime | str, freq_str=None, freq_int=None) -> str | None:
         invalid_format = await get_translate('send_keep_invalid_format', inter)
         time_passed = await get_translate('send_keep_time_passed', inter)
         too_far = await get_translate('send_keep_too_far', inter)
 
-        try:
-            keep_time = datetime.strptime(f'{raw_time}', '%Y-%m-%d %H:%M')
-        except Exception:
-            await inter.followup.send(invalid_format, ephemeral=True)
-            return
+        if isinstance(raw_time, datetime):
+            keep_time = raw_time
+        else:
+            try:
+                keep_time = datetime.strptime(f'{raw_time}', '%Y-%m-%d %H:%M')
+            except Exception:
+                await inter.followup.send(invalid_format, ephemeral=True)
+                return None
 
         delay = (keep_time - datetime.now()).total_seconds()
 
         if delay <= 0:
             await inter.followup.send(time_passed.format(inter.user.mention))
-            return
+            return None
 
         if delay > 31557600000:
             await inter.followup.send(too_far)
-            return
+            return None
 
         if freq_str:
             if not isinstance(freq_int, int) or freq_int <= 0:
                 await inter.followup.send(invalid_format, ephemeral=True)
-                return
+                return None
             if freq_str == 'yearly' and freq_int * 31557600 > 31557600000:
                 await inter.followup.send(too_far)
-                return
+                return None
             try:
                 _KeepUtils.next_send_at(keep_time, freq_str, freq_int)
             except OverflowError:
                 await inter.followup.send(too_far)
-                return
+                return None
 
         dm_forbidden = await get_translate('send_keep_dm_forbidden', inter)
 
@@ -103,7 +132,7 @@ class _KeepUtils:
             await inter.user.send(dm_check)
         except dc_errors.Forbidden:
             await inter.followup.send(dm_forbidden, ephemeral=True)
-            return
+            return None
         except Exception as e:
             logger.error(f'Unexpected error while checking DM: {e}', exc_info=True)
 
@@ -139,6 +168,7 @@ class _KeepUtils:
         await inter.followup.send(embed=embed)
 
         _KeepUtils.schedule(collection, inter.channel, inter.user, event, keep_time, u, freq_str, freq_int)
+        return u
 
     @staticmethod
     def schedule(collection, channel, user, event, keep_time, u, freq_str=None, freq_int=None):
@@ -225,7 +255,7 @@ class RunKeep:
             traceback.print_exc()
 
     async def func(self, time: str, event: str):
-        await _KeepUtils.create(self.collection, self.inter, event, time)
+        await create_keep(self.inter, event, time)
 
 
 class RunKeepFrequency:
@@ -276,7 +306,7 @@ class RunKeepFrequency:
             traceback.print_exc()
 
     async def func(self, time: str, event: str):
-        await _KeepUtils.create(self.collection, self.inter, event, time, self.freq_str, self.freq_int)
+        await create_keep(self.inter, event, time, freq_str=self.freq_str, freq_int=self.freq_int)
 
 
 async def keepMessage(collection: AsyncIOMotorCollection, channel, user, event: str, delay: float, uuid: str):
@@ -433,14 +463,7 @@ class Keep(Cog_Extension):
         uuid = keep_event[0]
         channelID = keep_event[1]
 
-        doc = await collection.find_one_and_delete({
-            'uuid': uuid,
-            'channelID': channelID
-        })
-
-        task = reminder_tasks.pop(uuid, None)
-        if task:
-            task.cancel()
+        doc = await _cancel_keep(collection, uuid, channelID) or {}
 
         await inter.followup.send( (await get_translate('send_del_keep_cancel_success', inter) ).format(
                 event=doc.get('event', ''), 

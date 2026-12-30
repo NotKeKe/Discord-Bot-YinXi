@@ -627,17 +627,21 @@
         "send_show_keep_channel_text": "在",
         "send_sub_yt_cancel_successfully": "已成功取消 [{name}]({url})",
         "embed_pjsk_global_full_info": [{
-            "description": "## __**{song_name}**__\n🎯 **难易度:**\n{difficulty}\n\n📀 [封面]({image_url}) ｜ 🎬 [影片]({video_url})\n\n🏷 **乐团标签:**\n{music_tag}\n\n🗓 **发布时间 (JP)**: {publish_at}\n\n✍ 作词: {lyricist}\n🎼 作曲: {composer}\n🎹 编曲: {arranger}\n\n━━━━━━━━",
+            "description": "## __**{song_name}**__\n🎯 **难易度:**\n{difficulty}\n\n📀 [封面]({image_url}) ｜ 🎬 [影片]({video_url})\n\n🏷 **乐团标签:**\n{music_tag}\n\n🗓 **发布时间 (TW)**: {publish_at}\n\n✍ 作词: {lyricist}\n🎼 作曲: {composer}\n🎹 编曲: {arranger}\n\n━━━━━━━━",
             "footer": "资料来源: sekai.best | 所有素材版权归原著作权人所有"
         }],
         "embed_pjsk_search_song_short_info": [{
-            "description": "## __**{song_name}**__\n🎯 **难易度:**\n{difficulty}\n\n🗓 **发布时间 (JP)**: {publish_at}\n\n✍ 作词: {lyricist}\n🎼 作曲: {composer}\n🎹 编曲: {arranger}\n\n━━━━━━━━",
+            "description": "## __**{song_name}**__\n🎯 **难易度:**\n{difficulty}\n\n🗓 **发布时间 (TW)**: {publish_at}\n\n✍ 作词: {lyricist}\n🎼 作曲: {composer}\n🎹 编曲: {arranger}\n\n━━━━━━━━",
             "footer": "资料来源: sekai.best | 所有素材版权归原著作权人所有"
         }],
         "send_pjsk_search_song_no_param": "请至少输入歌曲名称、等级或 combo 数其中一项以进行搜寻。",
         "send_pjsk_new_song_notify_opened": "已成功为当前频道开启**世界计画 (日服) **的新歌通知!",
         "send_pjsk_new_song_notify_delete_success": "已成功删除当前频道的世界计画 (日服) 新歌通知。",
         "send_pjsk_new_song_notify_delete_cancel": "取消删除世界计画 (日服) 新歌通知。",
+        "send_pjsk_keep_song_expired": "这首歌已经发布，无法再创建提醒。",
+        "send_pjsk_keep_song_unavailable": "这条歌曲通知已失效，无法创建提醒。",
+        "send_pjsk_keep_song_cancelled": "已取消这首歌的提醒。",
+        "button_pjsk_keep_song": "🔔 创建／取消提醒",
         "embed_pjsk_new_song_notify_delete": [{
             "title": "您确定要取消 **世界计画 (日服) 的新歌通知** 吗？"
         }],

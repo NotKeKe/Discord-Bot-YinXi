@@ -143,6 +143,49 @@ async def test_create_with_frequency_stores_frequency(
 
 
 @pytest.mark.asyncio
+async def test_public_create_keep_preserves_seconds(
+    module: Any, collection: FakeCollection, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    schedule = MagicMock()
+    monkeypatch.setattr(module._KeepUtils, "schedule", schedule)
+    interaction = make_interaction()
+    keep_time = datetime(2099, 1, 2, 3, 4, 5)
+
+    result = await module.create_keep(interaction, "song title", keep_time)
+
+    doc = last_call(collection.insert_one).args[0]
+    assert result == doc["uuid"]
+    assert doc["event"] == "song title"
+    assert doc["sendAt"] == keep_time.timestamp()
+    assert doc["sendAt"] % 60 == 5
+    schedule.assert_called_once()
+    assert schedule.call_args.args[4] == keep_time
+
+
+@pytest.mark.asyncio
+async def test_cancel_keep_by_uuid_deletes_document_and_task(
+    module: Any, collection: FakeCollection, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    doc = {
+        "uuid": "song-keep",
+        "channelID": 2000,
+        "event": "song title",
+        "sendAt": datetime(2099, 1, 2, 3, 4, 5).timestamp(),
+    }
+    collection.find_one_and_delete = AsyncMock(return_value=doc)
+    task = MagicMock()
+    monkeypatch.setattr(module, "reminder_tasks", {"song-keep": task})
+    interaction = make_interaction()
+
+    result = await module.cancel_keep(interaction, "song-keep", 2000)
+
+    assert result is True
+    collection.find_one_and_delete.assert_awaited_once_with({"uuid": "song-keep", "channelID": 2000})
+    task.cancel.assert_called_once()
+    collection.insert_one.assert_not_awaited()
+
+
+@pytest.mark.asyncio
 async def test_del_keep_rejects_invalid_payload(
     module: Any, keep: Any, collection: FakeCollection
 ) -> None:

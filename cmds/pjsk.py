@@ -1,9 +1,11 @@
 import asyncio
 import logging
+import math
 import re
+import time
 from collections import defaultdict
-from datetime import datetime
-from typing import Any, Optional
+from datetime import datetime, timedelta, timezone
+from typing import Any, Optional, cast
 
 import aiohttp
 import discord
@@ -12,6 +14,7 @@ from discord.ext import commands, tasks
 from motor.motor_asyncio import AsyncIOMotorCursor
 from pymongo import UpdateOne
 
+from cmds.keep import cancel_keep, create_keep
 from core.functions import UnixToReadable, create_basic_embed
 from core.mongodb import MongoDB_DB
 from core.translator import get_translate, load_translated, locale_str
@@ -22,9 +25,32 @@ sekai_best_url = 'https://sekai.best/'
 sekai_best_icon_url = 'https://avatars.githubusercontent.com/u/72262118?s=48&v=4'
 
 ALL_DIFFS = ["easy", "normal", "hard", "expert", "master", "append"]
+SONG_KEEP_CUSTOM_ID = 'pjsk_song_keep'
+TAIPEI_TIMEZONE = timezone(timedelta(hours=8))
 
 db = MongoDB_DB.pjsk
 collection = MongoDB_DB.pjsk['songs']
+
+
+def publish_at_to_seconds(timestamp: Any) -> float | None:
+    '''將 PJSK 的 publishedAt (毫秒或秒) 轉成 epoch 秒。'''
+    try:
+        seconds = float(timestamp)
+    except (TypeError, ValueError):
+        return None
+    if not math.isfinite(seconds) or seconds <= 0:
+        return None
+    if seconds > 10**10:
+        seconds /= 1000
+    return seconds
+
+
+def format_publish_at(timestamp: Any) -> str:
+    '''以台灣時間顯示 PJSK 的發布時間。'''
+    seconds = publish_at_to_seconds(timestamp)
+    if seconds is None:
+        return UnixToReadable(timestamp)
+    return datetime.fromtimestamp(seconds, TAIPEI_TIMEZONE).strftime('%Y-%m-%d %H:%M:%S')
 
 # async def song_autocomplete(inter: Interaction, current: str) -> list[Choice[str]]:
 #     await collection.find({
@@ -52,7 +78,7 @@ def get_descrip_of_info_embed(item: dict, descrips: list, descrip_template: str)
     image_url = item.get('imageUrl')
     video_url = item.get('musicVideoUrl')
     music_tag = '\n'.join(item.get('musicTag'))
-    publish_at = UnixToReadable(item.get('publishAt', 0))
+    publish_at = format_publish_at(item.get('publishAt', 0))
     lyricist = item.get('lyricist')
     composer = item.get('composer')
     arranger = item.get('arranger')
@@ -98,6 +124,7 @@ class PJSK(commands.Cog):
         self.db = db
         self.collection = collection
         self.send_channels_collection = self.db['notif_channels']
+        self.song_keep_collection = self.db['song_keep_messages']
 
     async def cog_load(self):
         print(f'已載入「{__name__}」')
@@ -110,10 +137,161 @@ class PJSK(commands.Cog):
             )
         except:
             logger.error('Failed to create unique index on pjsk songs `musicId`', exc_info=True)
+        try:
+            await self.song_keep_collection.create_index(
+                [('channelID', 1), ('messageID', 1)],
+                unique=True,
+                name='channel_message_unique',
+            )
+        except Exception:
+            logger.exception('Failed to create unique index on pjsk song keep messages')
+
+        self.bot.add_view(self._create_song_keep_view())
+        self.cleanup_song_keep_buttons.start()
         self.update_pjsk_songs.start()
 
     async def cog_unload(self):
+        self.cleanup_song_keep_buttons.cancel()
         self.update_pjsk_songs.cancel()
+
+    def _create_song_keep_view(self, label: str = '🔔') -> discord.ui.View:
+        view = discord.ui.View(timeout=None)
+        button = discord.ui.Button(
+            label=label,
+            style=discord.ButtonStyle.blurple,
+            custom_id=SONG_KEEP_CUSTOM_ID,
+        )
+        button.callback = self._handle_song_keep_click  # type: ignore
+        view.add_item(button)
+        return view
+
+    async def _remove_song_keep_button(self, record: dict[str, Any]) -> bool:
+        channel_id = int(record.get('channelID', 0))
+        message_id = int(record.get('messageID', 0))
+        query = {'channelID': channel_id, 'messageID': message_id}
+
+        try:
+            channel = cast(Any, self.bot.get_channel(channel_id))
+            if channel is None:
+                channel = await self.bot.fetch_channel(channel_id)
+            message = await channel.fetch_message(message_id)  # type: ignore
+            await message.edit(view=None)
+        except discord.NotFound:
+            await self.song_keep_collection.delete_one(query)
+            return True
+        except discord.Forbidden:
+            logger.warning(f'Cannot remove expired pjsk keep button from message `{message_id}`')
+            return False
+        except Exception:
+            logger.exception(f'Cannot remove pjsk keep button from message `{message_id}`')
+            return False
+
+        try:
+            await self.song_keep_collection.delete_one(query)
+        except Exception:
+            logger.exception(f'Cannot delete pjsk keep button record for message `{message_id}`')
+            return False
+        return True
+
+    async def _handle_song_keep_click(self, inter: Interaction):
+        await inter.response.defer(ephemeral=True)
+        if inter.message is None or inter.channel is None:
+            await inter.followup.send(await get_translate('send_pjsk_keep_song_unavailable', inter), ephemeral=True)
+            return
+
+        record = await self.song_keep_collection.find_one({
+            'channelID': inter.channel.id,
+            'messageID': inter.message.id,
+        })
+        if record is None:
+            await inter.followup.send(await get_translate('send_pjsk_keep_song_unavailable', inter), ephemeral=True)
+            return
+
+        song = await self.collection.find_one({'musicId': record.get('musicID')})
+        publish_at = publish_at_to_seconds(song.get('publishAt')) if song else None
+        song_name = song.get('songName') if song else None
+        if not isinstance(song_name, str) or not song_name:
+            await inter.followup.send(await get_translate('send_pjsk_keep_song_unavailable', inter), ephemeral=True)
+            await self._remove_song_keep_button(record)
+            return
+
+        if publish_at is None or publish_at <= time.time():
+            await inter.followup.send(await get_translate('send_pjsk_keep_song_expired', inter), ephemeral=True)
+            await self._remove_song_keep_button(record)
+            return
+
+        query = {
+            'channelID': inter.channel.id,
+            'messageID': inter.message.id,
+        }
+        user_key = str(inter.user.id)
+        keeps = record.get('keeps')
+        uuid = keeps.get(user_key) if isinstance(keeps, dict) else None
+        if isinstance(uuid, str):
+            if await cancel_keep(inter, uuid, inter.channel.id):
+                await self.song_keep_collection.update_one(
+                    query,
+                    {'$unset': {f'keeps.{user_key}': ''}},
+                )
+                await inter.followup.send(await get_translate('send_pjsk_keep_song_cancelled', inter), ephemeral=True)
+                return
+            await self.song_keep_collection.update_one(
+                query,
+                {'$unset': {f'keeps.{user_key}': ''}},
+            )
+
+        new_uuid = await create_keep(inter, song_name, datetime.fromtimestamp(publish_at))
+        if new_uuid:
+            await self.song_keep_collection.update_one(
+                query,
+                {'$set': {f'keeps.{user_key}': new_uuid}},
+            )
+
+    async def _send_song_notification(self, channel, embed, song: dict[str, Any], lang: str | None):
+        music_id = song.get('musicId')
+        publish_at = publish_at_to_seconds(song.get('publishAt'))
+        can_keep = isinstance(music_id, int) and publish_at is not None and publish_at > time.time()
+
+        view = None
+        if can_keep:
+            label = self.bot.tree.translator.get_translate('button_pjsk_keep_song', lang)  # type: ignore
+            if not isinstance(label, str) or not label:
+                label = '🔔'
+            view = self._create_song_keep_view(label)
+
+        message = await channel.send(embed=embed, view=view)
+        if view is None:
+            return
+
+        try:
+            await self.song_keep_collection.insert_one({
+                'channelID': channel.id,
+                'messageID': message.id,
+                'musicID': music_id,
+                'createdAt': time.time(),
+            })
+        except Exception:
+            logger.exception('Cannot save pjsk keep button record')
+            try:
+                await message.edit(view=None)
+            except Exception:
+                logger.exception('Cannot remove pjsk keep button after saving record failed')
+
+    @tasks.loop(minutes=1)
+    async def cleanup_song_keep_buttons(self):
+        async for record in self.song_keep_collection.find():
+            try:
+                song = await self.collection.find_one({'musicId': record.get('musicID')})
+                publish_at = publish_at_to_seconds(song.get('publishAt')) if song else None
+                if publish_at is not None and publish_at > time.time():
+                    continue
+                await self._remove_song_keep_button(record)
+            except Exception:
+                logger.exception('Cannot clean up expired pjsk keep button')
+
+    @cleanup_song_keep_buttons.before_loop
+    async def cleanup_song_keep_buttons_before_loop(self):
+        await self.bot.wait_until_ready()
 
     @commands.hybrid_command(name=locale_str('pjsk_new_song'), description=locale_str('pjsk_new_song'))
     async def new_song(self, ctx: commands.Context):
@@ -213,7 +391,7 @@ class PJSK(commands.Cog):
                             f"- {diff} | Lv.{value.get('level')} | 🎵 {value.get('noteCount')}"
                             for diff, value in item.get('musicDifficulty').items()
                         ]),
-                        publish_at = UnixToReadable(item.get('publishAt', 0)),
+                        publish_at = format_publish_at(item.get('publishAt', 0)),
                         lyricist = item.get('lyricist'),
                         composer = item.get('composer'),
                         arranger = item.get('arranger')
@@ -331,7 +509,7 @@ class PJSK(commands.Cog):
                 'imageUrl': image_url, # 封面連結
                 'musicVideoUrl': music_video_url, # 歌曲影片連結 (原唱)
                 'musicChartUrl': music_chart_url, # 歌曲譜面: dict[難度, url]
-                'publishAt': publish_at, # 歌曲在遊戲中的發布時間: jp timestamp, int
+                'publishAt': publish_at, # 歌曲在遊戲中的發布時間: UTC epoch 毫秒, int
                 
                 'musicTag': music_tag, # 歌曲標籤: list[樂團]'
                 'lyricist': lyricist, # 作詞
@@ -373,7 +551,7 @@ class PJSK(commands.Cog):
                         embed.set_author(name='sekai.best', url=sekai_best_url, icon_url=sekai_best_icon_url)
                         embed.set_footer(text=footer)
 
-                        await channel.send(embed=embed) # type: ignore
+                        await self._send_song_notification(channel, embed, r, lang)
                 except discord.Forbidden:
                     logger.warning(f'Cannot send pjsk new song to channel `{channelID}`')
                 except:

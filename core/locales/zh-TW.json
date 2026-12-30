@@ -627,17 +627,21 @@
         "send_show_keep_channel_text": "在",
         "send_sub_yt_cancel_successfully": "已成功取消 [{name}]({url})",
         "embed_pjsk_global_full_info": [{
-            "description": "## __**{song_name}**__\n🎯 **難易度:**\n{difficulty}\n\n📀 [封面]({image_url}) ｜ 🎬 [影片]({video_url})\n\n🏷 **樂團標籤:**\n{music_tag}\n\n🗓 **發布時間 (JP)**: {publish_at}\n\n✍ 作詞: {lyricist}\n🎼 作曲: {composer}\n🎹 編曲: {arranger}\n\n━━━━━━━━",
+            "description": "## __**{song_name}**__\n🎯 **難易度:**\n{difficulty}\n\n📀 [封面]({image_url}) ｜ 🎬 [影片]({video_url})\n\n🏷 **樂團標籤:**\n{music_tag}\n\n🗓 **發布時間 (TW)**: {publish_at}\n\n✍ 作詞: {lyricist}\n🎼 作曲: {composer}\n🎹 編曲: {arranger}\n\n━━━━━━━━",
             "footer": "資料來源: sekai.best | 所有素材版權歸原著作權人所有"
         }],
         "embed_pjsk_search_song_short_info": [{
-            "description": "## __**{song_name}**__\n🎯 **難易度:**\n{difficulty}\n\n🗓 **發布時間 (JP)**: {publish_at}\n\n✍ 作詞: {lyricist}\n🎼 作曲: {composer}\n🎹 編曲: {arranger}\n\n━━━━━━━━",
+            "description": "## __**{song_name}**__\n🎯 **難易度:**\n{difficulty}\n\n🗓 **發布時間 (TW)**: {publish_at}\n\n✍ 作詞: {lyricist}\n🎼 作曲: {composer}\n🎹 編曲: {arranger}\n\n━━━━━━━━",
             "footer": "資料來源: sekai.best | 所有素材版權歸原著作權人所有"
         }],
         "send_pjsk_search_song_no_param": "請至少輸入歌曲名稱、等級或 combo 數其中一項以進行搜尋。",
         "send_pjsk_new_song_notify_opened": "已成功為當前頻道開啟**世界計畫 (日服) **的新歌通知!",
         "send_pjsk_new_song_notify_delete_success": "已成功刪除當前頻道的世界計畫 (日服) 新歌通知。",
         "send_pjsk_new_song_notify_delete_cancel": "取消刪除世界計畫 (日服) 新歌通知。",
+        "send_pjsk_keep_song_expired": "這首歌已經發布，無法再建立提醒。",
+        "send_pjsk_keep_song_unavailable": "這則歌曲通知已失效，無法建立提醒。",
+        "send_pjsk_keep_song_cancelled": "已取消這首歌的提醒。",
+        "button_pjsk_keep_song": "🔔 建立／取消提醒",
         "embed_pjsk_new_song_notify_delete": [{
             "title": "您確定要取消 **世界計畫 (日服) 的新歌通知** 嗎？"
         }],
