@@ -38,7 +38,7 @@ def publish_at_to_seconds(timestamp: Any) -> float | None:
         seconds = float(timestamp)
     except (TypeError, ValueError):
         return None
-    if not math.isfinite(seconds) or seconds <= 0:
+    if not math.isfinite(seconds):
         return None
     if seconds > 10**10:
         seconds /= 1000

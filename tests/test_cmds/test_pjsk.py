@@ -92,6 +92,7 @@ def cog(module: Any, bot: Any) -> Any:
 def test_publish_at_uses_epoch_and_taiwan_display(module: Any) -> None:
     assert module.publish_at_to_seconds(1798696800000) == 1798696800
     assert module.publish_at_to_seconds(1700000000) == 1700000000
+    assert module.publish_at_to_seconds(0) == 0
     assert module.publish_at_to_seconds(None) is None
     assert module.format_publish_at(1798696800000) == "2026-12-31 14:00:00"
     assert module.format_publish_at(0) == "1970-01-01 08:00:00"
