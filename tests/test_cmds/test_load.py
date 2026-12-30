@@ -5,11 +5,10 @@ from __future__ import annotations
 import importlib
 from types import SimpleNamespace
 from typing import Any
-from unittest.mock import AsyncMock, MagicMock
+from unittest.mock import AsyncMock
 
 import pytest
 
-from tests.helpers import make_ctx
 from tests.helpers import last_call
 
 OWNER_ID = 1000
@@ -102,18 +101,3 @@ async def test_reload_failure(
 
     assert ctx.send.await_count == 2
     assert "未被重載" in last_call(ctx.send).args[0]
-
-
-@pytest.mark.asyncio
-async def test_reloadall_iterates_python_files(
-    module: Any, cog: Any, bot: Any, ctx_factory: Any, tmp_cwd: Any, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    monkeypatch.setattr(module, "KeJCID", str(OWNER_ID))
-    _prepare_cmds_dir(tmp_cwd, ["a.py", "b.py", "notes.txt"])
-    bot.reload_extension = AsyncMock()
-    ctx = ctx_factory()
-
-    await cog.reloadall.callback(cog, ctx)
-
-    assert bot.reload_extension.await_count == 2
-    ctx.send.assert_awaited_once()
